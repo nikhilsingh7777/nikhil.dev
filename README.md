@@ -44,3 +44,13 @@ Run `python tools/encode_typing.py` (requires Pillow) to encode the generated ca
 Authentic blog search comes first; project badge clutter is removed. The glass dial tracks scroll, supports click-to-open, angular dragging, mouse wheel and keyboard arrows. A brief procedural detent sounds only after explicit interaction. Laptop player, 45 opening frames, 12 typing frames, geometry, and existing styles were preserved. The Apple brand marks are separate DOM overlays; the physical Blender model was not rebuilt. Local answers recognize common misspellings and some Hindi/Hinglish terms, while the real model receives the full public knowledge context.
 
 For a hosted Worker build, set the host-specific project manifest separately and run `node tools/build-worker.mjs`. The public repository deliberately excludes runtime secrets and the private preview project identity.
+ 
+## Keyboard definition pass
+
+The tilted typing view includes a separate 2.5× resolution Cycles render of the physical keyboard, with larger high-contrast key legends and the full arrow-key cluster. Its 12 compact crops use the original camera and key geometry, and are decoded only once the original scene is ready. It is layered below the existing keypress effects. The original opening and typing images, Blender model and animation code remain unchanged.
+
+To regenerate only this detail pass (Blender and Pillow required):
+```bash
+blender -b -t 8 --python-exit-code 1 --python tools/render_keyboard_detail.py -- /tmp/keyboard-detail
+python tools/encode_keyboard_detail.py /tmp/keyboard-detail
+```

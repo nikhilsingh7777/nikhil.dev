@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env server.mjs",
     "start": "node --env-file-if-exists=.env server.mjs",
-    "test": "node tools/verify-phase2.mjs && node tools/verify-phase3.mjs && node tools/verify-phase4.mjs && node tools/verify-phase5.mjs && node tools/verify-phase6.mjs && node tools/verify-rotary.mjs"
+    "test": "node tools/verify-phase2.mjs && node tools/verify-phase3.mjs && node tools/verify-phase4.mjs && node tools/verify-phase5.mjs && node tools/verify-phase6.mjs && node tools/verify-rotary.mjs && node tools/verify-keyboard-detail.mjs"
   },
   "engines": {
     "node": ">=22"
