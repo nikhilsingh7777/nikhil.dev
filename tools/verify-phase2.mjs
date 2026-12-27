@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 class El {
- constructor(id=''){this.id=id;this.style={vars:{},setProperty(k,v){this.vars[k]=v}};this.attrs={};this.events={};this.dataset={};this.value='900';this.hidden=['weather-panel','desktop-panel'].includes(id);this.clientWidth=800;this.clientHeight=600;this.offsetHeight=1800;this.scrollHeight=6000;this.drawCount=0;this.paused=true;const c=new Set();this.classList={add:x=>c.add(x),remove:x=>c.delete(x),contains:x=>c.has(x),toggle:(x,v)=>{let n=v===undefined?!c.has(x):v;n?c.add(x):c.delete(x);return n}}}
+ constructor(id=''){this.id=id;this.style={vars:{},setProperty(k,v){this.vars[k]=v}};this.attrs={};this.events={};this.dataset={};this.value='480';this.hidden=['weather-panel','desktop-panel'].includes(id);this.clientWidth=800;this.clientHeight=600;this.offsetHeight=1800;this.scrollHeight=6000;this.drawCount=0;this.paused=true;const c=new Set();this.classList={add:x=>c.add(x),remove:x=>c.delete(x),contains:x=>c.has(x),toggle:(x,v)=>{let n=v===undefined?!c.has(x):v;n?c.add(x):c.delete(x);return n}}}
  setAttribute(k,v){this.attrs[k]=v}
  addEventListener(k,v){(this.events[k]||=[]).push(v)}
  querySelector(){return new El()}
@@ -23,8 +23,8 @@ const document={
  querySelectorAll:s=>s==='button[data-weather]'?weatherButtons:s==='.time-display'?timeDisplays:s==='.scene-time-display'?sceneDisplays:s==='.weather-symbol'?symbols:s==='#time-slider,#desktop-time'?sliders:[],
  addEventListener(){}
 };
-const pending=[];const ctx={document,console,scrollY:0,innerHeight:900,devicePixelRatio:1,performance:{now:()=>100},matchMedia:()=>({matches:false,addEventListener(){}}),
- innerWidth:1440,AbortController,fetch:async()=>({ok:true,blob:async()=>({})}),createImageBitmap:async()=>({}),clearTimeout(){},requestAnimationFrame:f=>{pending.push(f);return pending.length},setTimeout:()=>0,setInterval:()=>0,scrollTo(){},IntersectionObserver:class{observe(){}unobserve(){}},
+const pending=[],scrollRequests=[];const ctx={document,console,scrollY:0,innerHeight:900,devicePixelRatio:1,performance:{now:()=>100},matchMedia:()=>({matches:false,addEventListener(){}}),
+ innerWidth:1440,AbortController,fetch:async()=>({ok:true,blob:async()=>({})}),createImageBitmap:async()=>({}),clearTimeout(){},requestAnimationFrame:f=>{pending.push(f);return pending.length},setTimeout:()=>0,setInterval:()=>0,scrollTo(request){scrollRequests.push(request)},IntersectionObserver:class{observe(){}unobserve(){}},
  Image:class{constructor(){this.complete=true;this.naturalWidth=1020}},addEventListener(){},navigator:{},Math,Date,Intl};
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('dist/laptop-data.js','utf8'),ctx);
@@ -32,11 +32,21 @@ vm.runInContext(fs.readFileSync('dist/laptop-player.js','utf8'),ctx);
 vm.runInContext(fs.readFileSync('dist/main.js','utf8'),ctx);
 await vm.runInContext('sequencePromise',ctx);
 vm.runInContext('measureLayout()',ctx);
-assert.equal(timeDisplays[0].textContent,vm.runInContext('timeText(sceneState.time)',ctx));
-assert.equal(vm.runInContext('sceneState.live',ctx),true);
+assert.equal(timeDisplays[0].textContent,vm.runInContext('timeText(localMinute())',ctx));
+assert.equal(vm.runInContext('sceneState.live',ctx),false);
+assert.equal(sceneDisplays[0].textContent,'8:00 AM');
+assert.equal(get('root').style.vars['--sky-top'],'#85b4d9');
+assert.equal(get('root').style.vars['--sky-bottom'],'#e9e9d6');
+assert.equal(get('root').style.vars['--sky-mid'],'#bbd6e9');
+assert.equal(document.body.dataset.weather,'clear');
+assert.equal(weatherButtons[0].attrs['aria-pressed'],'true');
+assert.equal(symbols[0].textContent,'☀');
+assert.equal(get('use-current-time').attrs['aria-pressed'],'false');
 vm.runInContext('localMinute=()=>723;syncLocalTime()',ctx);
 assert.equal(timeDisplays[0].textContent,'12:03 PM');
-assert.equal(sceneDisplays[0].textContent,'12:03 PM');
+assert.equal(sceneDisplays[0].textContent,'8:00 AM','the real clock must not change the startup palette');
+assert.equal(get('root').style.vars['--sky-bottom'],'#e9e9d6');
+assert.equal(timeDisplays[1].textContent,'12:03 PM');
 vm.runInContext('setTime(360);sceneState.weather="rain";applySky()',ctx);
 assert.equal(timeDisplays[0].textContent,'12:03 PM');
 assert.equal(timeDisplays[1].textContent,'12:03 PM');
@@ -56,6 +66,15 @@ assert.equal(sliders[0].value,1439);
 vm.runInContext('localMinute=()=>0;syncLocalTime()',ctx);
 assert.equal(timeDisplays[0].textContent,'12:00 AM');
 assert.equal(sceneDisplays[0].textContent,'12:00 AM');
+// Explicit early input finishes the normal opening; never auto-scroll
+// back toward the opening after the sticky hero has ended.
+vm.runInContext('terminalPresent=true;scrollY=heroTravel*.62;requestTypingView()',ctx);
+assert.equal(scrollRequests.length,1);
+assert.equal(scrollRequests[0].top,vm.runInContext('heroTravel*.82',ctx));
+assert.equal(scrollRequests[0].behavior,'smooth');
+vm.runInContext('scrollY=heroTravel*.9;requestTypingView();scrollY=heroTravel+180;requestTypingView()',ctx);
+assert.equal(scrollRequests.length,1);
+vm.runInContext('scrollY=0;terminalPresent=false',ctx);
 vm.runInContext('drawFrame(0,true)',ctx);
 assert.equal(get('desktop-plane').style.opacity,0);
 vm.runInContext('drawFrame(LAST_FRAME,true)',ctx);

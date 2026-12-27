@@ -31,6 +31,8 @@ assert.match(main,/anchors\.every/);
 assert.doesNotMatch(main,/heroTravel\+100/);
 assert.match(main,/videoWarmTimer=setTimeout/);
 assert.match(main,/setPrepareOnDemand/);
+assert.match(main,/typingAllowed=terminalPresent&&y<=heroTravel/);
+assert.match(main,/setTypingViewRequest\(requestTypingView\)/);
 assert.match(phase,/minimized=false;writeIntro\(\)/);
 assert.doesNotMatch(phase,/writeIntro\(\);readStatus\(\)/,'the welcome must not start on page load');
 assert.match(phase,/isPresent!==present/);
@@ -56,7 +58,9 @@ function terminalHarness({reducedMotion=false}={}){
  el('ai-terminal').hidden=true;el('terminal-intro').textContent=welcome;
  const doc={getElementById:el,querySelector:()=>element(),body:element(),hidden:false,
    addEventListener(){},createElement:element};
- const context={window:{addEventListener(){}},document:doc,matchMedia:()=>reduced,innerWidth:1440,AbortSignal,
+ const context={window:{addEventListener(){},TYPING_FRAMES:Array.from({length:13},()=>({keys:{}}))},
+   LaptopPlayer:{decodeOpeningSequence:async n=>({ready:n,frames:Array.from({length:n},()=>({}))})},
+   document:doc,matchMedia:()=>reduced,innerWidth:1440,AbortSignal,
    fetch:url=>url==='/api/status'?Promise.resolve({ok:true,json:async()=>({mode:'local'})}):new Promise(()=>{}),
    setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,at:clock+ms});return id},
    clearTimeout:id=>timers.delete(id)};
@@ -69,6 +73,9 @@ function terminalHarness({reducedMotion=false}={}){
    clock=end;
  }
  const controller=context.window.Phase6;
+ const input=el('terminal-input');
+ input.focus=()=>{doc.activeElement=input;input.emit('focus')};
+ input.blur=()=>{doc.activeElement=null;input.emit('blur')};
  return {welcome,el,doc,reduced,timers,tick,controller,
    open:()=>controller.advance(clock,false,true,true),
    leave:()=>controller.advance(clock,false,false,false)};
@@ -107,3 +114,37 @@ function terminalHarness({reducedMotion=false}={}){
  assert.equal(h.el('terminal-intro').textContent,h.welcome);assert.equal(h.timers.size,0,'reduced motion receives the full greeting instantly');
 }
 console.log('PASS: first-open progressive greeting, immediate input, one-time reveal, early submit, clear and reduced-motion behavior.');
+
+// An early terminal focus asks the main player to finish opening, even
+// though the keyboard camera cannot yet be projected onto the opening pose.
+{
+ const h=terminalHarness();const ctl=h.controller,device=h.el('device-render');
+ let requests=0,prepares=0;
+ ctl.setTypingViewRequest(()=>requests++);
+ ctl.setPrepareOnDemand(()=>prepares++);
+ await ctl.prepare(960);assert.equal(ctl.ready,true);
+ h.open();h.el('terminal-input').focus();
+ assert.equal(requests,1,'early input requests the remaining opening sequence');
+ assert.equal(prepares,1,'early input requests existing typing assets');
+ assert.equal(ctl.getPose(),null,'never project a typing frame over a partly open lid');
+ h.el('terminal-input').emit('input');
+ assert.equal(requests,1,'typing does not repeatedly start scroll animations');
+ ctl.advance(100,true,false,true,true);
+ assert.equal(ctl.getPose().index,12,'focus automatically activates the keyboard when the existing opening finishes');
+ assert.equal(device.dataset.typingPose,'12');
+ // The terminal is still present while About enters the viewport. Reset
+ // the keyboard and focus at this boundary, not at terminal disappearance.
+ ctl.advance(110,true,true,true,false);
+ assert.equal(h.doc.activeElement,null,'leaving the sticky hero releases input focus');
+ assert.equal(ctl.isOpen,true);
+ assert.equal(h.el('ai-terminal').hidden,false,'terminal remains visible during exit');
+ for(let i=1;i<=12;i++)ctl.advance(110+i*50,true,true,true,false);
+ assert.equal(ctl.getPose(),null);assert.equal(device.dataset.typingPose,'0');
+ ctl.advance(750,true,false,true,true);
+ assert.equal(ctl.getPose(),null,'returning does not accidentally reactivate stale typing focus');
+ h.el('terminal-input').focus();ctl.advance(800,true,false,true,true);
+ assert.equal(ctl.getPose().index,12,'explicitly focusing again works normally');
+ h.el('terminal-input').blur();ctl.advance(850,true,false,true,true);
+ assert.equal(ctl.getPose(),null,'existing blur behavior remains unchanged');
+}
+console.log('PASS: early focus hands off to existing opening, keyboard pose resets on hero exit without hiding terminal, and refocus works.');

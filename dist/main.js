@@ -121,7 +121,10 @@ function paint(now){
  if(sequenceReady&&!offscreen)drawFrame(requestedFrame);
  const fullyOpen=sequenceReady&&currentFrame===LAST_FRAME&&requestedFrame===LAST_FRAME&&!offscreen;
  terminalPresent=LaptopPlayer.terminalPresence(currentFrame,terminalPresent,!offscreen&&sequenceReady,LAST_FRAME);
- const typingAnimating=window.Phase6?.advance(now,fullyOpen,sceneState.motion&&!reduced.matches&&!offscreen,terminalPresent);
+ // The terminal can remain visible during the sticky hero's exit, but
+ // the typing camera must relax as soon as the next section scrolls in.
+ const typingAllowed=terminalPresent&&y<=heroTravel;
+ const typingAnimating=window.Phase6?.advance(now,fullyOpen,sceneState.motion&&!reduced.matches&&!offscreen,terminalPresent,typingAllowed);
  if(sequenceReady&&!offscreen&&(window.Phase6?.getPose()?.index||0)!==activeTypingIndex)drawFrame(requestedFrame);
  if(!offscreen&&sequenceSettled&&sequenceReady&&(fullyOpen||Math.abs(p-scrollCurrent)<.001))scheduleTypingWarmup();
  const moving=!offscreen&&(requestedFrame!==LAST_FRAME||Math.abs(p-scrollCurrent)>.004||!!typingAnimating);
@@ -144,7 +147,17 @@ function paint(now){
 }
 function schedulePaint(){if(!frameRaf)frameRaf=requestAnimationFrame(paint)}
 window.Phase6?.setScheduler(schedulePaint);
-window.Phase6?.setPrepareOnDemand(()=>{if(sequenceSettled&&sequenceReady)window.Phase6?.prepare(sequenceWidth)});
+// A real input interaction may occur while the final opening assets are
+// still settling. The drawable opening anchors are already available.
+window.Phase6?.setPrepareOnDemand(()=>{if(sequenceReady)window.Phase6?.prepare(sequenceWidth)});
+function requestTypingView(){
+ // An early input focus completes the existing scroll-driven opening before
+ // the separately rendered typing camera takes over, with no skipped poses.
+ if(terminalPresent&&sequenceReady&&!reduced.matches&&scrollY<heroTravel*.79){
+  scrollTo({top:heroTravel*.82,behavior:sceneState.motion?'smooth':'auto'});
+ }
+}
+window.Phase6?.setTypingViewRequest(requestTypingView);
 window.addEventListener('scroll',schedulePaint,{passive:true});window.addEventListener('resize',markLayout,{passive:true});reduced.addEventListener?.('change',schedulePaint);
 if(typeof ResizeObserver==='function'){const resize=new ResizeObserver(markLayout);resize.observe(device);resize.observe(hero);resize.observe(document.body)}
 document.fonts?.ready.then(markLayout);
@@ -168,7 +181,9 @@ desktopWeather.addEventListener('click',toggleDesktopPanel);document.getElementB
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.weather-controls'))closeWeather();if(!e.target.closest('#menu-btn,#navigation-panel'))closeMenu();if(!e.target.closest('.desktop-panel,#desktop-weather-toggle,#desktop-settings'))closeDesktopPanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const returnToDial=nav.contains(document.activeElement);closeMenu();closeWeather();closeDesktopPanel();if(returnToDial)menu.focus({preventScroll:true})}});
 /* Atmosphere state: every control updates the page and the desktop, with simulated weather. */
-const sceneState={time:localMinute(),weather:'clear',motion:!reduced.matches,audio:false,live:true};
+// Keep the clear morning palette on entry. The clock is real
+// local time independently; users can still explicitly opt into live lighting.
+const sceneState={time:480,weather:'clear',motion:!reduced.matches,audio:false,live:false};
 let clockMinute=-1;
 const stops=[
  [0,'#162842','#263b59','#5b5d80',0,.90,.43,.72],

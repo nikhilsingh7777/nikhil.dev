@@ -63,7 +63,7 @@ The existing Blender image sequences are unchanged. The opening poster is preloa
 
 The first 16 opening frames have a separate higher-sample Cycles render with subtle satin aluminium, sharper rim reflections and a darker polished logo inlay. The original mesh, camera, frame geometry, timing and files remain intact. The finish eases back to the original material as the lid opens, and frame 16 onward uses the existing renders; a failed refined image request falls back to the original. The high-resolution poster is displayed while fully closed. Re-render with `blender -b -t 8 --python-exit-code 1 --python tools/render_shell_detail.py -- /tmp/nikhil-shell`, then `python tools/encode_shell_detail.py /tmp/nikhil-shell`.
 
-Both visible clocks follow the visitor's browser-local time, including exact minutes and midnight rollover. Scene lighting follows the current time by default; optional manual lighting previews never alter the actual clock. Either atmosphere control can restore live lighting.
+Both visible clocks follow the visitor's browser-local time, including exact minutes and midnight rollover. The clear morning palette (8:00 AM scene lighting) is the default on each visit; optional manual lighting previews never alter the actual clock. Either atmosphere control can enable live lighting. The existing typing camera now engages on early input by completing the normal opening sequence, and releases as the sticky hero exits.
 
 ## Corner fan navigation
 
