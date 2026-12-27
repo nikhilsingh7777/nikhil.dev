@@ -65,4 +65,18 @@
  const source=document.getElementById('desktop-plane'),mark=document.querySelector('.bezel-brand-plane');
  function syncBrand(){mark.style.transform=source.style.transform;mark.style.visibility=source.classList.contains('is-interactive')?'visible':'hidden';mark.style.opacity=source.style.opacity;}
  new MutationObserver(syncBrand).observe(source,{attributes:true,attributeFilter:['style','class']});syncBrand();
+ // Preserve the reference's concise terminal chrome without claiming a model is live
+ // when this deployment is actually serving its offline knowledge base.
+ const terminalStatus=document.getElementById('terminal-status');
+ function conciseStatus(){
+   const text=terminalStatus.textContent;
+   if(text.startsWith('Local portfolio answers')){
+     terminalStatus.title=text;
+     terminalStatus.textContent='AI assistant · Local knowledge';
+   }else if(text==='AI assistant · OpenRouter'){
+     terminalStatus.title='Live OpenRouter model';
+   }
+ }
+ new MutationObserver(conciseStatus).observe(terminalStatus,{childList:true,characterData:true,subtree:true});
+ conciseStatus();
 })();

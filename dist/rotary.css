@@ -37,9 +37,9 @@
 .night .phase2-header #menu-btn .rotary-face{background:radial-gradient(circle at 28% 25%,#a5c3dacc,#5c7e9e88 55%,#243f56a8);border-color:#e3f3ff60}
 .night .phase2-header #menu-btn .rotary-mark{background:#e0f5ff}
 .night .phase2-header #menu-btn .rotary-label{background:#263d55cc;color:#e9f4ff}
-.desktop-logo img{height:16px;width:16px;display:block;object-fit:contain}
+.desktop-logo img{height:18px;width:18px;display:block;object-fit:contain}
 .bezel-brand-plane{position:absolute;left:0;top:0;width:1000px;height:625px;transform-origin:0 0;z-index:5;visibility:hidden;pointer-events:none;overflow:visible}
-.bezel-brand-plane img{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);width:15px;height:15px;opacity:.68;filter:brightness(.73) drop-shadow(0 1px 1px #090a0c)}
+.bezel-brand-plane img{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:28px;height:28px;opacity:.94;filter:drop-shadow(0 1px 1px #090a0ca6)}
 .dossier .project-info p{margin-bottom:16px}
 @media(max-width:720px){
  .phase2-header #menu-btn{width:51px;height:51px;padding:4px}
