@@ -20,6 +20,7 @@
   <script src="phase6.js" defer></script>
   <script src="main.js" defer></script>
   <link rel="stylesheet" href="rotary.css">
+  <link rel="stylesheet" href="radial-navigation.css">
   <script src="rotary.js" defer></script>
   <link rel="stylesheet" href="keyboard-detail.css">
   <script src="keyboard-detail-data.js" defer></script>
@@ -31,11 +32,14 @@
 <div class="ambient ambient-v2" aria-hidden="true"><div class="sky-dome"></div><div class="sun-glow"></div><div class="cloud-field cloud-a"></div><div class="cloud-field cloud-b"></div><div class="sky-stars"></div><canvas id="sky-rain"></canvas><div class="sky-grain"></div></div>
 <header class="site-header phase2-header">
   <button id="menu-btn" class="menu-btn" aria-label="Open navigation" aria-controls="navigation-panel" aria-expanded="false"><i class="rotary-shell" aria-hidden="true"><b class="rotary-face"><i class="rotary-mark"></i><i class="rotary-core"></i></b></i><span class="rotary-label" aria-hidden="true">Home</span></button>
-  <nav aria-label="Main navigation" class="nav-links" id="navigation-panel" inert>
-    <div class="nav-profile"><span class="nav-monogram">ns.</span><div><strong>Nikhil Singh</strong><small>Portfolio</small></div></div>
-    <div class="nav-slider" aria-hidden="true"></div>
-    <a href="#home" class="active" aria-current="location"><span>Home</span><i>↗</i></a><a href="#about"><span>About</span><i>↗</i></a><a href="#stack"><span>Stack</span><i>↗</i></a><a href="#experience"><span>Experience</span><i>↗</i></a><a href="#projects"><span>Projects</span><i>↗</i></a><a href="#life"><span>Leadership</span><i>↗</i></a><a href="#contact"><span>Connect</span><i>↗</i></a>
-    <a class="nav-resume" href="assets/Nikhil-Singh-Resume.pdf" target="_blank" rel="noopener">View résumé</a>
+  <nav aria-label="Main navigation" class="nav-links radial-menu" id="navigation-panel" inert>
+    <div class="fan-glass" aria-hidden="true"></div>
+    <div class="fan-rails" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <a href="#about" class="fan-item fan-about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20v-2.1a6.5 6.5 0 0 1 13 0V20"/></svg><span>About</span></a>
+    <a href="#experience" class="fan-item fan-work"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M8.5 7V5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2M4 13h16M10.5 13v2h3v-2"/></svg><span>Experience</span></a>
+    <a href="#projects" class="fan-item fan-projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2H10l2 2h6.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M4 11h16"/></svg><span>Projects</span></a>
+    <a href="#contact" class="fan-item fan-contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m4 7 8 6 8-6"/></svg><span>Connect</span></a>
+    <a class="fan-item fan-resume nav-resume" href="assets/Nikhil-Singh-Resume.pdf" target="_blank" rel="noopener" aria-label="Open résumé PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h6.5L18 8v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z"/><path d="M13.5 3.5V8H18M9.5 12h5M9.5 16h5"/></svg><span>Résumé</span></a>
   </nav>
   <div class="weather-controls">
     <button id="sound-btn" class="round-control" title="Toggle ambient audio" aria-label="Enable ambient audio" aria-pressed="false"><span class="audio-icon">♪</span></button>

@@ -22,5 +22,5 @@ assert.equal((html.match(/class="experience-visual /g)||[]).length,2);
 assert.equal((html.match(/class="project-card dossier reveal"/g)||[]).length,3);
 assert.ok(!html.includes('detail-reveal')&&!html.includes('visual-overlay')&&!html.includes('desktop-notch'));
 assert.ok(html.includes('id="navigation-panel" inert'));
-assert.ok(html.includes('class="nav-slider"'));
-console.log('PASS: all 45 physical render frames, projection metadata, file references, original toolkit/experience art, ticket artwork without overlays, and sliding menu markup.');
+assert.ok(html.includes('class="fan-rails"'));
+console.log('PASS: all 45 physical render frames, projection metadata, file references, original toolkit/experience art, ticket artwork without overlays, and radial menu markup.');

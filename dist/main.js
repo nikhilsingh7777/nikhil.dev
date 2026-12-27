@@ -132,21 +132,16 @@ const nav=document.querySelector('.nav-links'),menu=document.getElementById('men
 function closeMenu(){nav.classList.remove('is-open');nav.inert=true;menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation')}
 function closeWeather(){weatherPanel.hidden=true;weatherBtn.setAttribute('aria-expanded','false')}
 function closeDesktopPanel(){desktopPanel.hidden=true;desktopWeather.setAttribute('aria-expanded','false')}
-menu.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');closeWeather();closeMenu();if(opening){nav.classList.add('is-open');nav.inert=false;positionNavSlider();menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Close navigation')}});
-function positionNavSlider(a=nav.querySelector('a.active')||nav.querySelector('a[href="#home"]')){
- if(!a)return;
- nav.style.setProperty('--nav-y',a.offsetTop+'px');nav.style.setProperty('--nav-height',a.offsetHeight+'px');
-}
-nav.querySelectorAll('a').forEach(a=>{a.addEventListener('click',()=>{if(a.getAttribute('href')?.startsWith('#'))activateNav(a);closeMenu()});if(!a.classList.contains('nav-resume')){a.addEventListener('pointerenter',()=>positionNavSlider(a));a.addEventListener('focus',()=>positionNavSlider(a))}});
-nav.addEventListener('pointerleave',()=>positionNavSlider());
-function activateNav(active){nav.querySelectorAll('a').forEach(a=>{a.classList.toggle('active',a===active);if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});positionNavSlider(active)}
+menu.addEventListener('click',()=>{const opening=!nav.classList.contains('is-open');closeWeather();closeMenu();if(opening){nav.classList.add('is-open');nav.inert=false;menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Close navigation')}});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')?.startsWith('#'))activateNav(a);closeMenu()}));
+function activateNav(active){nav.querySelectorAll('a').forEach(a=>{a.classList.toggle('active',a===active);if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
 
 weatherBtn.addEventListener('click',()=>{const opening=weatherPanel.hidden;closeMenu();closeWeather();if(opening){weatherPanel.hidden=false;weatherBtn.setAttribute('aria-expanded','true')}});
 document.querySelector('.weather-close').addEventListener('click',closeWeather);
 function toggleDesktopPanel(){desktopPanel.hidden=!desktopPanel.hidden;desktopWeather.setAttribute('aria-expanded',String(!desktopPanel.hidden))}
 desktopWeather.addEventListener('click',toggleDesktopPanel);document.getElementById('desktop-settings').addEventListener('click',toggleDesktopPanel);document.getElementById('desktop-panel-close').addEventListener('click',closeDesktopPanel);
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.weather-controls'))closeWeather();if(!e.target.closest('#menu-btn,#navigation-panel'))closeMenu();if(!e.target.closest('.desktop-panel,#desktop-weather-toggle,#desktop-settings'))closeDesktopPanel()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeWeather();closeDesktopPanel()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const returnToDial=nav.contains(document.activeElement);closeMenu();closeWeather();closeDesktopPanel();if(returnToDial)menu.focus({preventScroll:true})}});
 /* Atmosphere state: every control updates the page and the desktop, with simulated weather. */
 const sceneState={time:localMinute(),weather:'clear',motion:!reduced.matches,audio:false,live:true};
 let clockMinute=-1;
@@ -288,7 +283,7 @@ const reveal = new IntersectionObserver(entries=>{
  }
 },{threshold:.01,rootMargin:'0px 0px 12% 0px'});
 document.querySelectorAll('.reveal').forEach(x=>reveal.observe(x));
-const sectionObs=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){const a=nav.querySelector('a[href="#'+entry.target.id+'"]');if(a)activateNav(a);}}},{rootMargin:'-35% 0px -45% 0px',threshold:0});
+const sectionObs=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){const a=nav.querySelector('a[href="#'+entry.target.id+'"]');activateNav(a);}}},{rootMargin:'-35% 0px -45% 0px',threshold:0});
 document.querySelectorAll('main > section').forEach(s=>sectionObs.observe(s));
 const scrollCards=[...document.querySelectorAll('.scroll-card')],chapters=[...document.querySelectorAll('.exp-chapter')],rail=document.querySelector('.experience-rail'),leadershipEntries=[...document.querySelectorAll('.leadership-entry')],contactStage=document.querySelector('.contact-stage');let motionRaf=0;
 let closingTarget=1,closingProgress=1,closingRaf=0,closingStamp=0,closingRendered=-1;

@@ -64,3 +64,7 @@ The existing Blender image sequences are unchanged. The opening poster is preloa
 The first 16 opening frames have a separate higher-sample Cycles render with subtle satin aluminium, sharper rim reflections and a darker polished logo inlay. The original mesh, camera, frame geometry, timing and files remain intact. The finish eases back to the original material as the lid opens, and frame 16 onward uses the existing renders; a failed refined image request falls back to the original. The high-resolution poster is displayed while fully closed. Re-render with `blender -b -t 8 --python-exit-code 1 --python tools/render_shell_detail.py -- /tmp/nikhil-shell`, then `python tools/encode_shell_detail.py /tmp/nikhil-shell`.
 
 Both visible clocks follow the visitor's browser-local time, including exact minutes and midnight rollover. Scene lighting follows the current time by default; optional manual lighting previews never alter the actual clock. Either atmosphere control can restore live lighting.
+
+## Corner fan navigation
+
+The rotary face and its seven section stops are unchanged. Clicking it unfolds a translucent quarter-disc with five staggered rays and five shortcuts: About, Experience, Projects, Connect, and Résumé. The résumé opens its existing PDF; the other sections remain reachable via all seven dial detents, wheel, keyboard arrows and Home/End. Gentle procedural clicks play only on direct interaction. The fan supports keyboard focus, Escape dismissal, reduced motion, and a compact corner layout on mobile.
