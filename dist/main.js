@@ -4,7 +4,11 @@ const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
 const frameData=window.LAPTOP_FRAMES||[], LAST_FRAME=frameData.length-1;
 const laptop=document.getElementById('laptop-render'),device=document.getElementById('device-render'),plane=document.getElementById('desktop-plane'),video=document.getElementById('desktop-video');
-const frameUrl=i=>'assets/laptop/laptop-'+String(i).padStart(3,'0')+'.webp';
+const originalFrameUrl=i=>'assets/laptop/laptop-'+String(i).padStart(3,'0')+'.webp';
+const frameUrl=i=>i<16?'assets/shell/shell-'+String(i).padStart(3,'0')+'.webp':originalFrameUrl(i);
+function restoreOriginalPoster(){if(laptop.getAttribute?.('src')!==originalFrameUrl(0))laptop.setAttribute('src',originalFrameUrl(0))}
+laptop.addEventListener('error',restoreOriginalPoster,{once:true});
+if(laptop.complete&&!laptop.naturalWidth)restoreOriginalPoster();
 const canvas=document.getElementById('laptop-canvas'),modelCtx=canvas.getContext('2d',{alpha:true});
 const loader=document.getElementById('sequence-loader'),loaderFill=document.getElementById('sequence-fill'),loaderPercent=document.getElementById('sequence-percent'),cue=document.getElementById('open-laptop');
 let frameImages=[],sequenceReady=false,sequenceFailed=false,currentFrame=-1,frameRaf=0,scrollCurrent=0,lastFrameTime=0,desktopVisible=false,desktopInteractive=false;
@@ -62,7 +66,7 @@ function drawFrame(i,force=false){
  }else if(force)projectScreen(chosen);
 }
 const sequencePromise=(modelCtx?LaptopPlayer.decodeFrameSequence(frameData.length,frameUrl,{
- width:sequenceWidth,concurrency:decodeProfile.concurrency,order:LaptopPlayer.framePriority(frameData.length),deadlineMs:18000,onProgress(done,total){
+ width:sequenceWidth,concurrency:decodeProfile.concurrency,order:LaptopPlayer.framePriority(frameData.length),deadlineMs:18000,fallbackUrl:originalFrameUrl,onProgress(done,total){
   const percent=Math.round(done/total*100);
   // Progress represents settled frame requests, not an artificial timer.
   if(percent===reportedPercent)return;reportedPercent=percent;
@@ -144,7 +148,8 @@ desktopWeather.addEventListener('click',toggleDesktopPanel);document.getElementB
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.weather-controls'))closeWeather();if(!e.target.closest('#menu-btn,#navigation-panel'))closeMenu();if(!e.target.closest('.desktop-panel,#desktop-weather-toggle,#desktop-settings'))closeDesktopPanel()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeWeather();closeDesktopPanel()}});
 /* Atmosphere state: every control updates the page and the desktop, with simulated weather. */
-const sceneState={time:900,weather:'clear',motion:!reduced.matches,audio:false,live:false};
+const sceneState={time:localMinute(),weather:'clear',motion:!reduced.matches,audio:false,live:true};
+let clockMinute=-1;
 const stops=[
  [0,'#162842','#263b59','#5b5d80',0,.90,.43,.72],
  [270,'#203250','#465576','#9d92a7',.08,.7,.52,.8],
@@ -169,18 +174,41 @@ function applySky(){
  setVar('--sky-top',top);setVar('--sky-mid',mid);setVar('--sky-bottom',bottom);setVar('--sun-x',(12+(t/1440)*79)+'%');setVar('--sun-y',(18+Math.abs(t-720)/1440*53)+'%');setVar('--sun-alpha',sun);setVar('--night-stars',w==='clear'?stars:0);setVar('--cloud-opacity',w==='rain'?.88:w==='clouds'?.77:.31);
  setVar('--desktop-brightness',brightness);setVar('--desktop-saturation',sat);setVar('--desktop-wash',w==='rain'?'rgba(34,59,85,.035)':w==='clouds'?'rgba(148,165,179,.15)':phase(t)==='Golden hour'?'rgba(214,122,57,.18)':phase(t)==='Night'?'rgba(10,29,67,.27)':'rgba(0,0,0,0)');
  document.body.classList.toggle('night',t<325||t>=1190);document.body.dataset.weather=w;
- document.querySelectorAll('.time-display').forEach(e=>e.textContent=timeText(t));document.querySelector('.dial-phase').textContent=phase(t);setVar('--dial-angle',(t/1440*360)+'deg');
+ renderLocalClock();
+ document.querySelectorAll('.scene-time-display').forEach(e=>e.textContent=timeText(t));
+ for(const lightingButton of [document.getElementById('use-current-time'),document.getElementById('desktop-live-time')].filter(Boolean)){
+  lightingButton.setAttribute('aria-pressed',String(sceneState.live));
+  lightingButton.textContent=sceneState.live?'Live lighting':'Use current time';
+ }
+ document.querySelector('.dial-phase').textContent=phase(t);setVar('--dial-angle',(t/1440*360)+'deg');
  document.querySelectorAll('.weather-symbol').forEach(e=>e.textContent=w==='rain'?'☂':w==='clouds'?'☁':phase(t)==='Night'?'☾':'☀');
  document.querySelectorAll('button[data-weather]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.weather===w)));
  document.querySelectorAll('#time-slider,#desktop-time').forEach(e=>{if(Number(e.value)!==t)e.value=t});
  document.querySelector('meta[name="theme-color"]').content=top;
  adjustAudio();drawRain();
 }
-function setTime(t,live=false){sceneState.time=clamp(Math.round(t/5)*5,0,1435);sceneState.live=live;applySky()}
+function setTime(t,live=false){sceneState.time=clamp(Math.round(t),0,1439);sceneState.live=live;applySky()}
 document.querySelectorAll('#time-slider,#desktop-time').forEach(e=>e.addEventListener('input',()=>setTime(Number(e.value))));
 document.querySelectorAll('button[data-weather]').forEach(b=>b.addEventListener('click',()=>{sceneState.weather=b.dataset.weather;applySky()}));
 function localMinute(){const d=new Date();return d.getHours()*60+d.getMinutes()}
-document.getElementById('use-current-time').addEventListener('click',()=>setTime(localMinute(),true));setInterval(()=>{if(sceneState.live)setTime(localMinute(),true)},30000);
+function renderLocalClock(now=localMinute()){
+ if(clockMinute===now)return;clockMinute=now;
+ document.querySelectorAll('.time-display').forEach(e=>e.textContent=timeText(now));
+}
+function syncLocalTime(){
+ const now=localMinute();
+ renderLocalClock(now);
+ if(sceneState.live&&sceneState.time!==now){sceneState.time=now;applySky()}
+}
+// Real local clock never changes when the separate scene-lighting slider is used.
+// Check at one-second resolution, but update the DOM and sky only on a minute
+// change. Resync immediately after an inactive tab resumes or the page returns.
+document.getElementById('use-current-time').addEventListener('click',()=>setTime(localMinute(),true));
+document.getElementById('desktop-live-time')?.addEventListener('click',()=>setTime(localMinute(),true));
+setInterval(syncLocalTime,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncLocalTime()});
+window.addEventListener('focus',syncLocalTime);
+window.addEventListener('pageshow',syncLocalTime);
 let videoRequested=false;
 function updateVideo(){
  if(!video)return;

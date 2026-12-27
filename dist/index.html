@@ -6,7 +6,7 @@
   <meta name="description" content="Nikhil Singh — full-stack engineer and AI builder at IIT Roorkee. Explore my software, intelligent systems and work.">
   <title>Nikhil Singh — Beyond the Screen</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/laptop/laptop-000.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/shell/shell-000.webp" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="phase2.css">
   <link rel="stylesheet" href="phase3.css">
@@ -39,12 +39,12 @@
   </nav>
   <div class="weather-controls">
     <button id="sound-btn" class="round-control" title="Toggle ambient audio" aria-label="Enable ambient audio" aria-pressed="false"><span class="audio-icon">♪</span></button>
-    <button id="weather-btn" class="weather-btn" aria-expanded="false" aria-controls="weather-panel" title="Adjust sky and desktop"><span class="weather-symbol">☀</span><span class="time-display">3:00 PM</span><span class="chevron"></span></button>
+    <button id="weather-btn" class="weather-btn" aria-expanded="false" aria-controls="weather-panel" title="Adjust sky and desktop"><span class="weather-symbol">☀</span><span class="time-display">--:--</span><span class="chevron"></span></button>
     <section id="weather-panel" class="weather-panel" aria-label="Atmosphere controls" hidden>
       <div class="weather-head"><div><h2>Atmosphere</h2><p>Customize the sky &amp; workspace.</p></div><button class="weather-close" aria-label="Close atmosphere settings">×</button></div>
-      <div class="clock-dial"><div class="dial-arc"></div><div class="dial-ticks" aria-hidden="true"></div><div class="dial-hand" aria-hidden="true"></div><span class="dial-time time-display">3:00 PM</span><span class="dial-phase">Afternoon</span></div>
-      <div class="slider-row"><label for="time-slider">Scene time</label><button class="live-time" id="use-current-time">Use current time</button></div>
-      <input id="time-slider" class="time-slider" type="range" min="0" max="1435" step="5" value="900" aria-label="Adjust scene time">
+      <div class="clock-dial"><div class="dial-arc"></div><div class="dial-ticks" aria-hidden="true"></div><div class="dial-hand" aria-hidden="true"></div><span class="dial-time scene-time-display">--:--</span><span class="dial-phase">Afternoon</span></div>
+      <div class="slider-row"><label for="time-slider">Scene lighting</label><button class="live-time" id="use-current-time" aria-pressed="true">Live lighting</button></div>
+      <input id="time-slider" class="time-slider" type="range" min="0" max="1439" step="1" value="900" aria-label="Adjust scene lighting time">
       <div class="time-ticks"><span>Midnight</span><span>Noon</span><span>Midnight</span></div>
       <div class="weather-section"><span>Weather</span><div class="weather-options" role="group" aria-label="Weather"><button data-weather="clear" title="Clear" aria-pressed="true"><span>☀</span> Clear</button><button data-weather="clouds" title="Cloudy" aria-pressed="false"><span>☁</span> Clouds</button><button data-weather="rain" title="Rain" aria-pressed="false"><span>☂</span> Rain</button></div></div>
       <div class="setting-row"><div><strong>Live animation</strong><small>Wallpaper and weather movement</small></div><button class="switch motion-switch" role="switch" aria-checked="true" aria-label="Live animation"><i></i></button></div>
@@ -63,7 +63,7 @@
     <div class="hero-device-wrap">
       <div class="device-ground-shadow" aria-hidden="true"></div>
       <div class="device-render" id="device-render">
-        <img id="laptop-render" class="laptop-render" src="assets/laptop/laptop-000.webp" alt="Photoreal 3D space-gray laptop opening as you scroll" fetchpriority="high" draggable="false">
+        <img id="laptop-render" class="laptop-render" src="assets/shell/shell-000.webp" alt="Photoreal 3D space-gray laptop opening as you scroll" fetchpriority="high" draggable="false">
         <canvas id="keyboard-fx" width="1024" height="648" aria-hidden="true"></canvas>
         <canvas id="laptop-canvas" class="laptop-canvas" role="img" aria-label="3D-rendered laptop opening as you scroll"></canvas>
         <canvas id="keyboard-detail" aria-hidden="true" hidden></canvas>
@@ -72,7 +72,7 @@
           <div class="desktop-wallpaper"><video id="desktop-video" src="assets/valley-motion.mp4" poster="assets/valley.webp" muted loop playsinline preload="none"></video><div class="desktop-tint"></div><div class="desktop-clouds"></div><canvas class="desktop-rain" id="desktop-drops" width="1000" height="625" aria-hidden="true"></canvas></div>
           <div class="desktop-bar">
             <span class="desktop-logo"><img src="assets/apple-mark.svg" alt="Apple"></span><span class="desktop-title">Workspace</span><a href="#projects">Projects</a><a href="#about">About</a>
-            <div class="desktop-status"><span class="desktop-wifi" aria-label="Connected"><i></i><i></i><i></i></span><span class="desktop-battery" aria-label="Battery"></span><button id="desktop-weather-toggle" aria-label="Adjust workspace weather" aria-expanded="false"><span class="weather-symbol">☀</span> <span class="time-display">3:00 PM</span></button></div>
+            <div class="desktop-status"><span class="desktop-wifi" aria-label="Connected"><i></i><i></i><i></i></span><span class="desktop-battery" aria-label="Battery"></span><button id="desktop-weather-toggle" aria-label="Adjust workspace weather" aria-expanded="false"><span class="weather-symbol">☀</span> <span class="time-display">--:--</span></button></div>
           </div>
           
           <div class="desktop-widget"><span>IIT ROORKEE</span><strong>Explore.<br>Build. Repeat.</strong><small>Curiosity, written in code.</small></div>
@@ -104,7 +104,7 @@
           </section>
           <section class="desktop-panel" id="desktop-panel" aria-label="Workspace atmosphere" hidden>
             <header><strong>Workspace atmosphere</strong><button id="desktop-panel-close" aria-label="Close workspace settings">×</button></header>
-            <div class="desktop-panel-time time-display">3:00 PM</div><input id="desktop-time" type="range" min="0" max="1435" step="5" value="900" aria-label="Workspace scene time">
+            <div class="desktop-panel-time scene-time-display">--:--</div><button type="button" id="desktop-live-time" class="live-time desktop-live-time" aria-pressed="true">Live lighting</button><input id="desktop-time" type="range" min="0" max="1439" step="1" value="900" aria-label="Workspace scene lighting time">
             <div class="desktop-weather-options" role="group" aria-label="Workspace weather"><button data-weather="clear" aria-pressed="true" aria-label="Clear">☀</button><button data-weather="clouds" aria-pressed="false" aria-label="Cloudy">☁</button><button data-weather="rain" aria-pressed="false" aria-label="Rain">☂</button></div>
             <div class="desktop-setting"><span>Wallpaper motion</span><button class="switch motion-switch" role="switch" aria-checked="true" aria-label="Wallpaper motion"><i></i></button></div>
             <div class="desktop-setting"><span>Ambient audio</span><button class="switch audio-switch" role="switch" aria-checked="false" aria-label="Ambient audio"><i></i></button></div>

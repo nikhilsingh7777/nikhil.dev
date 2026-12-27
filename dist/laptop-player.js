@@ -27,18 +27,19 @@
     for(let stride=8;stride>=1;stride/=2)for(let i=stride;i<count-1;i+=stride)if(!order.includes(i))order.push(i);
     return order;
   }
-  async function decodeFrameSequence(count,url,{width=sourceWidth,concurrency=4,onProgress=()=>{},order,deadlineMs=Infinity}={}){
+  async function decodeFrameSequence(count,url,{width=sourceWidth,concurrency=4,onProgress=()=>{},order,deadlineMs=Infinity,fallbackUrl}={}){
     const height=Math.round(width*sourceHeight/sourceWidth),frames=new Array(count);
     let next=0,settled=0,ready=0;
     const queue=order||Array.from({length:count},(_,i)=>i);
     const deadline=Date.now()+deadlineMs;
-    async function decode(i){
+    async function decode(i,attempt){
       const abort=new AbortController();
       const remaining=deadline-Date.now();
       if(remaining<=0)throw Error('Frame loading deadline reached');
       const timeout=setTimeout(()=>abort.abort(),Math.min(12000,remaining));
       try{
-        const response=await fetch(url(i),{signal:abort.signal,cache:'force-cache',priority:i===0?'high':'auto'});
+        const source=attempt&&fallbackUrl?fallbackUrl(i):url(i);
+        const response=await fetch(source,{signal:abort.signal,cache:'force-cache',priority:i===0?'high':'auto'});
         if(!response.ok)throw Error('Frame HTTP '+response.status);
         const blob=await response.blob();
         if(typeof createImageBitmap==='function'){
@@ -58,7 +59,7 @@
       while(next<queue.length&&Date.now()<deadline){
         const i=queue[next++];
         for(let attempt=0;attempt<2;attempt++){
-          try{frames[i]=await decode(i);ready++;break}catch{}
+          try{frames[i]=await decode(i,attempt);ready++;break}catch{}
         }
         settled++;onProgress(settled,count,ready);
       }

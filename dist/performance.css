@@ -31,3 +31,9 @@
   .js .reveal:not(.visible) { transform: none; opacity: 1; }
   .js .reveal { transition: none; }
 }
+/* Show the high-resolution poster at rest instead of a downsampled bitmap.
+   As soon as the lid moves the original frame-by-frame canvas takes over. */
+.device-render.sequence-ready[data-frame="0"] #laptop-render { visibility: visible; }
+.device-render.sequence-ready[data-frame="0"] .laptop-canvas { visibility: hidden; }
+.live-time[aria-pressed="true"] { background: rgba(174,222,207,.32); }
+.desktop-panel .desktop-live-time { display: block; margin: -5px auto 9px; font-size: 10px; }

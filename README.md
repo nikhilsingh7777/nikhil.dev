@@ -58,3 +58,9 @@ python tools/encode_keyboard_detail.py /tmp/keyboard-detail
 ## Loading and scroll polish
 
 The existing Blender image sequences are unchanged. The opening poster is preloaded immediately; the loading indicator reports actual settled frame requests. The opener chooses a decoded bitmap resolution and bounded concurrency using viewport width, pixel ratio, memory, CPU and Data Saver hints. Anchor frames are loaded first for useful coverage if a request fails, and a finite loading deadline prevents a stuck loader. The keyboard detail still loads only after the original typing sequence. Below-fold images load lazily; the laptop canvas is not repainted when outside the hero. Section motion uses batched layout reads and only writes changed animation values, while normal native scrolling and reduced-motion support remain intact.
+
+## Outer finish and live time
+
+The first 16 opening frames have a separate higher-sample Cycles render with subtle satin aluminium, sharper rim reflections and a darker polished logo inlay. The original mesh, camera, frame geometry, timing and files remain intact. The finish eases back to the original material as the lid opens, and frame 16 onward uses the existing renders; a failed refined image request falls back to the original. The high-resolution poster is displayed while fully closed. Re-render with `blender -b -t 8 --python-exit-code 1 --python tools/render_shell_detail.py -- /tmp/nikhil-shell`, then `python tools/encode_shell_detail.py /tmp/nikhil-shell`.
+
+Both visible clocks follow the visitor's browser-local time, including exact minutes and midnight rollover. Scene lighting follows the current time by default; optional manual lighting previews never alter the actual clock. Either atmosphere control can restore live lighting.

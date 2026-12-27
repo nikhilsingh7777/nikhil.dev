@@ -16,11 +16,11 @@ class El {
 }
 const els=new Map(),get=id=>{if(!els.has(id))els.set(id,new El(id));return els.get(id)};
 const weatherButtons=['clear','clouds','rain'].map(x=>{let e=new El(x);e.dataset.weather=x;return e});
-const timeDisplays=[new El(),new El(),new El()];const sliders=[get('time-slider'),get('desktop-time')];const symbols=[new El(),new El()];
+const timeDisplays=[new El(),new El(),new El()];const sceneDisplays=[new El(),new El()];const sliders=[get('time-slider'),get('desktop-time')];const symbols=[new El(),new El()];
 const document={
  documentElement:get('root'),body:get('body'),
  querySelector:s=>get(s),getElementById:get,createElement:s=>new El(s),
- querySelectorAll:s=>s==='button[data-weather]'?weatherButtons:s==='.time-display'?timeDisplays:s==='.weather-symbol'?symbols:s==='#time-slider,#desktop-time'?sliders:[],
+ querySelectorAll:s=>s==='button[data-weather]'?weatherButtons:s==='.time-display'?timeDisplays:s==='.scene-time-display'?sceneDisplays:s==='.weather-symbol'?symbols:s==='#time-slider,#desktop-time'?sliders:[],
  addEventListener(){}
 };
 const pending=[];const ctx={document,console,scrollY:0,innerHeight:900,devicePixelRatio:1,performance:{now:()=>100},matchMedia:()=>({matches:false,addEventListener(){}}),
@@ -32,14 +32,30 @@ vm.runInContext(fs.readFileSync('dist/laptop-player.js','utf8'),ctx);
 vm.runInContext(fs.readFileSync('dist/main.js','utf8'),ctx);
 await vm.runInContext('sequencePromise',ctx);
 vm.runInContext('measureLayout()',ctx);
-assert.equal(timeDisplays[0].textContent,'3:00 PM');
+assert.equal(timeDisplays[0].textContent,vm.runInContext('timeText(sceneState.time)',ctx));
+assert.equal(vm.runInContext('sceneState.live',ctx),true);
+vm.runInContext('localMinute=()=>723;syncLocalTime()',ctx);
+assert.equal(timeDisplays[0].textContent,'12:03 PM');
+assert.equal(sceneDisplays[0].textContent,'12:03 PM');
 vm.runInContext('setTime(360);sceneState.weather="rain";applySky()',ctx);
-assert.equal(timeDisplays[0].textContent,'6:00 AM');
-assert.equal(timeDisplays[1].textContent,'6:00 AM');
+assert.equal(timeDisplays[0].textContent,'12:03 PM');
+assert.equal(timeDisplays[1].textContent,'12:03 PM');
+assert.equal(sceneDisplays[0].textContent,'6:00 AM');
+vm.runInContext('localMinute=()=>724;syncLocalTime()',ctx);
+assert.equal(timeDisplays[0].textContent,'12:04 PM');
+assert.equal(sceneDisplays[0].textContent,'6:00 AM');
 assert.equal(sliders[0].value,360);
 assert.equal(sliders[1].value,360);
 assert.equal(document.body.dataset.weather,'rain');
 assert.equal(weatherButtons[2].attrs['aria-pressed'],'true');
+// Resume live scene lighting, including exact minutes and midnight rollover.
+vm.runInContext('localMinute=()=>1439;setTime(localMinute(),true);syncLocalTime()',ctx);
+assert.equal(timeDisplays[0].textContent,'11:59 PM');
+assert.equal(sceneDisplays[1].textContent,'11:59 PM');
+assert.equal(sliders[0].value,1439);
+vm.runInContext('localMinute=()=>0;syncLocalTime()',ctx);
+assert.equal(timeDisplays[0].textContent,'12:00 AM');
+assert.equal(sceneDisplays[0].textContent,'12:00 AM');
 vm.runInContext('drawFrame(0,true)',ctx);
 assert.equal(get('desktop-plane').style.opacity,0);
 vm.runInContext('drawFrame(LAST_FRAME,true)',ctx);
