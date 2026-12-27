@@ -29,6 +29,9 @@
 .terminal-prefix{color:#75d7ba;font-weight:650}.terminal-command{color:#c9d8e9}
 .terminal-message{display:flex;align-items:flex-start;gap:10px;margin:0 0 13px;color:#dbe8f1;font-size:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .terminal-message p{margin:0;min-width:0}
+#terminal-intro.is-writing::after{content:'';display:inline-block;width:.42em;height:.9em;vertical-align:-.12em;margin-left:.12em;background:#89dcca;animation:terminal-greeting-caret .65s steps(1,end) infinite}
+@keyframes terminal-greeting-caret{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#terminal-intro.is-writing::after{animation:none}}
 .terminal-bot-mark{color:#89dcca;flex:0 0 19px;font-size:20px;line-height:1.35}
 .terminal-message.user{color:#e8d9b9;font-size:17px}.terminal-message.user .terminal-bot-mark{color:#e2bc79}
 .terminal-message.thinking p::after{content:'…';animation:terminal-thinking 1.4s ease infinite}
