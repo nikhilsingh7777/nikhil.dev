@@ -72,3 +72,15 @@ The rotary face and its seven section stops are unchanged. Clicking it unfolds a
 ## Cross-browser rendering refinement
 
 The original 45 Blender opening frames, corrected shell frames, optical projection geometry, and typing poses stay unchanged. A dedicated worker fetches/decodes/resizes the opening and typing sequences and transfers ImageBitmaps to the main thread; browsers without worker bitmap support use bounded main-thread decoding. Evenly spaced opening poses allow progressive playback if a visitor scrolls before all requests settle. The terminal appears when an actually displayed pose exposes the screen, remains visible throughout the hero exit, and preserves the transcript on return. API availability is independent of terminal visibility. Its greeting is ready immediately. Video playback and typing warmup are deferred until the camera settles, and nested compositing effects are suspended during pose movement. The high-resolution keyboard detail still overlays the original registered physical poses.
+
+## Cloudflare production deployment (Free plan)
+
+This uses Workers Static Assets for all HTML/CSS/JS and CDN-cached renders, with only `/api/*` running the Worker. The production build copies every original frame byte-for-byte and versions the asset directory and scripts, so browsers can cache the heavy renders without mixing old camera geometry with new assets. No token is required for the local build.
+
+1. Push the `phase-6` branch to GitHub.
+2. Open Cloudflare Dashboard → Workers & Pages → Create → Import a Git repository. Connect `nikhilsingh7777/nikhil.dev`, select `phase-6` as the production branch and name the Worker `nikhil-dev`.
+3. Use repository root `.`, Build command `npm test && npm run build`, Deploy command `npx wrangler deploy`. Stay on Workers Free. Only the `/api/*` routes invoke compute; static assets are served directly.
+4. In Settings → Variables and Secrets, add the **secret** `OPENROUTER_API_KEY` at runtime (not in the Git repo or build variables). Without it the assistant serves local portfolio knowledge. The provider's free-model quota applies; per-isolate request throttling is best-effort, not a global quota.
+5. Open the deployment's assigned `workers.dev` URL and verify opening, keyboard, navigation, and AI status. Add `nikhildev.in` as a custom domain only after you own the domain and configure it as an active Cloudflare zone.
+
+For manual deployment from your own authenticated terminal: `npm run deploy`. To configure the key safely: `npx wrangler secret put OPENROUTER_API_KEY` (enter the value at its hidden prompt).

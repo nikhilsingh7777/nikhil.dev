@@ -1,0 +1,11 @@
+{
+  "name": "nikhil-dev",
+  "main": ".cloudflare-build/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".cloudflare-build/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}

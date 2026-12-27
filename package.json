@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env server.mjs",
     "start": "node --env-file-if-exists=.env server.mjs",
-    "test": "node tools/verify-phase2.mjs && node tools/verify-phase3.mjs && node tools/verify-phase4.mjs && node tools/verify-phase5.mjs && node tools/verify-phase6.mjs && node tools/verify-rotary.mjs && node tools/verify-keyboard-detail.mjs && node tools/verify-performance.mjs && node tools/verify-shell-detail.mjs && node tools/verify-radial-navigation.mjs && node tools/verify-chrome-rendering.mjs"
+    "test": "node tools/verify-phase2.mjs && node tools/verify-phase3.mjs && node tools/verify-phase4.mjs && node tools/verify-phase5.mjs && node tools/verify-phase6.mjs && node tools/verify-rotary.mjs && node tools/verify-keyboard-detail.mjs && node tools/verify-performance.mjs && node tools/verify-shell-detail.mjs && node tools/verify-radial-navigation.mjs && node tools/verify-chrome-rendering.mjs && node tools/verify-cloudflare.mjs",
+    "build": "node tools/build-cloudflare.mjs",
+    "deploy": "npm run build && npx wrangler deploy"
   },
   "engines": {
     "node": ">=22"
