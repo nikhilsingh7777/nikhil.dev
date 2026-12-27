@@ -34,3 +34,6 @@ body.night{color-scheme:dark;--text:#eff5fa;--muted:#cedde8;--soft:#b1c8dc;--acc
 html:not(.js) .phase2-hero .hero-copy{opacity:1;transform:none}
 .night .clock-dial{background:radial-gradient(circle,rgba(17,37,57,.56) 0 58%,rgba(255,255,255,.05) 59% 70%,transparent 71%);border-color:rgba(255,255,255,.14)}
 .night .weather-options button[aria-pressed=true]{background:#aec6dc;color:#1f3c52}.night .phase2-header .menu-btn,.night .round-control,.night .weather-btn{background:rgba(157,188,220,.16);border-color:rgba(235,246,255,.18)}
+
+/* Small visitor readout inside the existing atmosphere header. */
+.weather-head-actions{display:flex;align-items:flex-start;gap:6px;flex-shrink:0}.visitor-control{position:relative}.visitor-eye{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:rgba(104,144,171,.10);color:var(--text);cursor:pointer}.visitor-eye svg{width:16px;height:16px}.visitor-eye:hover,.visitor-eye[aria-expanded="true"]{background:rgba(104,144,171,.22)}.visitor-count{position:absolute;top:35px;right:0;min-width:54px;padding:5px 9px;border-radius:10px;border:1px solid var(--border);background:var(--panel);box-shadow:0 4px 16px #142a3f22;color:var(--text);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;z-index:3}

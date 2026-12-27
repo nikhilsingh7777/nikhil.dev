@@ -6,6 +6,24 @@
   "assets": {
     "directory": ".cloudflare-build/public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
-  }
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "VISITORS",
+        "class_name": "VisitorCounter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "visitors-v1",
+      "new_sqlite_classes": [
+        "VisitorCounter"
+      ]
+    }
+  ]
 }

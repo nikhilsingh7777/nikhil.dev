@@ -58,7 +58,8 @@ function terminalHarness({reducedMotion=false}={}){
  el('ai-terminal').hidden=true;el('terminal-intro').textContent=welcome;
  const doc={getElementById:el,querySelector:()=>element(),body:element(),hidden:false,
    addEventListener(){},createElement:element};
- const context={window:{addEventListener(){},TYPING_FRAMES:Array.from({length:13},()=>({keys:{}}))},
+ const winEvents=new Map();
+ const context={performance:{now:()=>clock},window:{addEventListener:(name,fn)=>winEvents.set(name,fn),TYPING_FRAMES:Array.from({length:13},()=>({keys:{}}))},
    LaptopPlayer:{decodeOpeningSequence:async n=>({ready:n,frames:Array.from({length:n},()=>({}))})},
    document:doc,matchMedia:()=>reduced,innerWidth:1440,AbortSignal,
    fetch:url=>url==='/api/status'?Promise.resolve({ok:true,json:async()=>({mode:'local'})}):new Promise(()=>{}),
@@ -76,7 +77,7 @@ function terminalHarness({reducedMotion=false}={}){
  const input=el('terminal-input');
  input.focus=()=>{doc.activeElement=input;input.emit('focus')};
  input.blur=()=>{doc.activeElement=null;input.emit('blur')};
- return {welcome,el,doc,reduced,timers,tick,controller,
+ return {welcome,el,doc,reduced,timers,tick,controller,winEvents,
    open:()=>controller.advance(clock,false,true,true),
    leave:()=>controller.advance(clock,false,false,false)};
 }
@@ -120,10 +121,10 @@ console.log('PASS: first-open progressive greeting, immediate input, one-time re
 {
  const h=terminalHarness();const ctl=h.controller,device=h.el('device-render');
  let requests=0,prepares=0;
- ctl.setTypingViewRequest(()=>requests++);
+ ctl.setTypingViewRequest(()=>{requests++;return true});
  ctl.setPrepareOnDemand(()=>prepares++);
- await ctl.prepare(960);assert.equal(ctl.ready,true);
  h.open();h.el('terminal-input').focus();
+ await ctl.prepare(960);assert.equal(ctl.ready,true);
  assert.equal(requests,1,'early input requests the remaining opening sequence');
  assert.equal(prepares,1,'early input requests existing typing assets');
  assert.equal(ctl.getPose(),null,'never project a typing frame over a partly open lid');
@@ -146,5 +147,26 @@ console.log('PASS: first-open progressive greeting, immediate input, one-time re
  assert.equal(ctl.getPose().index,12,'explicitly focusing again works normally');
  h.el('terminal-input').blur();ctl.advance(850,true,false,true,true);
  assert.equal(ctl.getPose(),null,'existing blur behavior remains unchanged');
+ // Screenshot regression: the laptop is fully open but the sticky hero
+ // already released. A new focus must not be rejected by the old gate.
+ ctl.advance(900,true,false,true,false);
+ h.tick(900);
+ h.el('terminal-input').focus();
+ assert.equal(h.doc.activeElement,h.el('terminal-input'));
+ ctl.advance(910,true,true,true,false);
+ assert.equal(h.doc.activeElement,h.el('terminal-input'),'retain focus during return scroll');
+ ctl.advance(1000,true,false,true,true);
+ assert.equal(ctl.getPose().index,12,'new focus after sticky release activates typing');
+ ctl.advance(1010,true,false,true,false);
+ assert.equal(ctl.getPose(),null,'intentional release still resets keyboard');
+ // Focus may also start with typing assets still streaming. A pointer and
+ // subsequent keystroke should request once and hold through the return.
+ h.tick(200);h.el('terminal-input').emit('pointerdown',{button:0});
+ assert.equal(h.doc.activeElement,h.el('terminal-input'));
+ h.el('terminal-input').emit('input');
+ ctl.advance(1120,true,false,true,false);
+ assert.equal(h.doc.activeElement,h.el('terminal-input'));
+ h.winEvents.get('wheel')();ctl.advance(1130,true,false,true,false);
+ assert.equal(h.doc.activeElement,null,'wheel cancels an explicit return and restores normal mode');
 }
 console.log('PASS: early focus hands off to existing opening, keyboard pose resets on hero exit without hiding terminal, and refocus works.');

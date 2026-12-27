@@ -34,8 +34,59 @@ async function chat(req,env){
   return json({answer:answer.trim().slice(0,1800),mode:'ai'});
  }catch{return local('Model temporarily unavailable')}
 }
+// One globally named SQLite-backed Durable Object serializes registration.
+// Store only anonymous random browser IDs; a duplicate ID cannot increment.
+const VISITOR_BASE=500;
+const VALID_VISITOR=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export class VisitorCounter {
+ constructor(ctx){
+  this.storage=ctx.storage;this.sql=ctx.storage.sql;
+  this.sql.exec('CREATE TABLE IF NOT EXISTS visitors (id TEXT PRIMARY KEY)');
+  this.sql.exec('CREATE TABLE IF NOT EXISTS totals (id INTEGER PRIMARY KEY CHECK(id=1), tracked INTEGER NOT NULL)');
+  this.sql.exec('INSERT OR IGNORE INTO totals(id, tracked) VALUES (1, 0)');
+ }
+ async fetch(req){
+  if(req.method==='POST'){
+   const id=(await req.text()).toLowerCase();
+   if(!VALID_VISITOR.test(id))return json({error:'Invalid browser ID'},400);
+   this.storage.transactionSync(()=>{
+    const inserted=this.sql.exec('INSERT OR IGNORE INTO visitors(id) VALUES (?) RETURNING id',id).toArray();
+    if(inserted.length)this.sql.exec('UPDATE totals SET tracked=tracked+1 WHERE id=1');
+   });
+  }else if(req.method!=='GET')return json({error:'Method not allowed'},405);
+  const tracked=this.sql.exec('SELECT tracked FROM totals WHERE id=1').one().tracked;
+  return json({total:VISITOR_BASE+tracked,uniqueBrowsers:tracked,baseline:VISITOR_BASE});
+ }
+}
+async function visitors(req,env){
+ if(!['GET','POST'].includes(req.method))return json({error:'Method not allowed'},405);
+ if(req.headers.get('sec-fetch-site')==='cross-site')return json({error:'Cross-site requests not allowed'},403);
+ const origin=req.headers.get('origin');
+ if(origin&&origin!==new URL(req.url).origin)return json({error:'Invalid origin'},403);
+ if(!env.VISITORS)return json({error:'Visitor counter unavailable'},503);
+ let id;
+ if(req.method==='POST'){
+  if(!String(req.headers.get('content-type')||'').startsWith('text/plain'))return json({error:'Browser ID required'},415);
+  if(Number(req.headers.get('content-length'))>36)return json({error:'Request too large'},413);
+  const reader=req.body?.getReader();if(!reader)return json({error:'Browser ID required'},400);
+  let str='',bytes=0;const decoder=new TextDecoder();
+  try{
+   for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;
+    if(bytes>36){await reader.cancel();return json({error:'Request too large'},413)}
+    str+=decoder.decode(value,{stream:true});
+   }
+   id=str+decoder.decode();
+  }catch{return json({error:'Invalid browser ID'},400)}
+  if(!VALID_VISITOR.test(id))return json({error:'Invalid browser ID'},400);
+ }
+ try{
+  const stub=env.VISITORS.get(env.VISITORS.idFromName('portfolio-visitors-v1'));
+  return await stub.fetch(new Request('https://counter.internal/',{method:req.method,...(id?{body:id}:{})}));
+ }catch{return json({error:'Visitor counter unavailable'},503)}
+}
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
+ if(path==='/api/visitors')return visitors(req,env);
  if(path==='/api/status'&&req.method==='GET')return json({mode:env.OPENROUTER_API_KEY?'ai':'local',configured:!!env.OPENROUTER_API_KEY});
  if(path==='/api/chat'&&req.method==='POST')return chat(req,env);
  if(path.startsWith('/api/')||path.startsWith('/.'))return json({error:'Not found'},404);

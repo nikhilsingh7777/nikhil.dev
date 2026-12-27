@@ -5,7 +5,7 @@
  const content=el('terminal-content'),messages=el('terminal-messages'),input=el('terminal-input'),form=el('terminal-form'),send=el('terminal-send'),status=el('terminal-status'),announce=el('terminal-announcement'),intro=el('terminal-intro'),suggestions=el('terminal-suggestions'),pop=el('terminal-popout'),popBody=el('terminal-popout-body');
  const geom=window.TYPING_FRAMES||[],last=geom.length-1,reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const introText="Hi, I’m Nikhil! This is my interactive portfolio. Ask about the software I’ve shipped, my AI projects, or what I’m exploring in agentic AI.";
- let scheduler=()=>{},prepareOnDemand=()=>{},requestTypingView=()=>{},frames=[],ready=false,loading=false,full=false,present=false,typingAllowed=false,opened=false,minimized=false,mode='local',pose=0,poseTarget=0,poseStamp=0,poseIndex=0,typing=false,fxRaf=0,animations=new Map(),generation=0,busy=false,introStarted=false,introTimer=0,messageTimer=0,previousQuestion='';
+ let scheduler=()=>{},prepareOnDemand=()=>{},requestTypingView=()=>{},frames=[],ready=false,loading=false,full=false,present=false,typingAllowed=false,opened=false,minimized=false,mode='local',pose=0,poseTarget=0,poseStamp=0,poseIndex=0,typing=false,typingReturnUntil=0,fxRaf=0,animations=new Map(),generation=0,busy=false,introStarted=false,introTimer=0,messageTimer=0,previousQuestion='';
  const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),motionOn=()=>!reduced.matches&&!document.body.classList.contains('motion-paused');
  const setStatus=label=>{status.textContent=label};
  function scrollToEnd(){if(content.scrollHeight-content.scrollTop-content.clientHeight<200||busy)content.scrollTop=content.scrollHeight}
@@ -64,6 +64,7 @@
  function advance(now,isFullyOpen,motion,isPresent=isFullyOpen,allowTyping=isPresent){
    const wasTypingAllowed=typingAllowed;
    full=isFullyOpen;typingAllowed=isPresent&&allowTyping;
+   if(typingAllowed&&full)typingReturnUntil=0;
    if(isPresent!==present){
      present=isPresent;
      if(present&&!minimized&&!opened)openTerminal(true);
@@ -74,7 +75,7 @@
    }
    // Drop focus (and any pressed-key highlights) when leaving the sticky
    // hero, without closing the terminal or losing the transcript.
-   if(!typingAllowed&&!pop.open&&(typing||(wasTypingAllowed&&document.activeElement===input))){
+   if(!typingAllowed&&!pop.open&&now>=typingReturnUntil&&(typing||(wasTypingAllowed&&document.activeElement===input))){
      typing=false;if(document.activeElement===input)input.blur();
    }
    poseTarget=full&&typingAllowed&&typing&&ready&&!pop.open?1:0;
@@ -87,7 +88,7 @@
    poseStamp=now;
    const eased=pose*pose*(3-2*pose),next=ready?Math.round(eased*last):0;
    if(next!==poseIndex){poseIndex=next;device.dataset.typingPose=String(poseIndex);wrap.style.setProperty('--typing-shift',(eased*23).toFixed(2)+'px')}
-   return Math.abs(pose-poseTarget)>.001;
+   return Math.abs(pose-poseTarget)>.001||(!typingAllowed&&typingReturnUntil>now);
  }
  function getPose(){return poseIndex>0&&frames[poseIndex]?{index:poseIndex,bitmap:frames[poseIndex],geometry:geom[poseIndex]}:null}
  function paintKeys(now){
@@ -113,18 +114,37 @@
    if(animations.size&&motionOn()&&document.activeElement===input)fxRaf=requestAnimationFrame(paintKeys);
  }
  function renderKeys(){if(animations.size&&!fxRaf)fxRaf=requestAnimationFrame(paintKeys)}
- function pressKey(e){if(document.activeElement!==input||pop.open||!full||!typingAllowed||!motionOn())return;const code=e.code;if(!geom[0]?.keys?.[code])return;animations.set(code,{start:performance.now(),held:true});renderKeys()}
+ function pressKey(e){if(document.activeElement!==input||pop.open)return;activateTyping();if(!full||!typingAllowed||!motionOn())return;const code=e.code;if(!geom[0]?.keys?.[code])return;animations.set(code,{start:performance.now(),held:true});renderKeys()}
  function releaseKey(e){const k=animations.get(e.code);if(k){k.start=performance.now();k.held=false;renderKeys()}}
  function activateTyping(){
-   if(!typingAllowed||pop.open||typing)return;
-   typing=true;prepareOnDemand();requestTypingView();scheduler();
+   // A visible terminal remains a valid input target even after the sticky
+   // hero releases. A deliberate new interaction can return it to the hero.
+   if(!present||!opened||terminal.hidden||pop.open)return;
+   if(!ready)prepareOnDemand();
+   if(typing&&typingReturnUntil>performance.now())return;
+   const newlyTyping=!typing;typing=true;
+   const returning=requestTypingView();
+   if(returning)typingReturnUntil=performance.now()+1800;
+   if(newlyTyping||returning)scheduler();
  }
+ input.addEventListener('pointerdown',e=>{
+   // Avoid the browser scrolling the transformed input into view on focus.
+   // Do not suppress the normal pointer default (caret placement/selection).
+   if(innerWidth>=721&&present&&!pop.open&&e.button===0){
+     if(document.activeElement!==input)input.focus({preventScroll:true});
+     activateTyping();
+   }
+ });
  input.addEventListener('focus',()=>{
    if(innerWidth<721&&!pop.open){togglePopout();return}
    activateTyping();
  });
  input.addEventListener('input',activateTyping);
- input.addEventListener('blur',()=>{typing=false;animations.clear();fxctx.clearRect(0,0,fx.width,fx.height);scheduler()});
+ input.addEventListener('blur',()=>{typing=false;typingReturnUntil=0;animations.clear();fxctx.clearRect(0,0,fx.width,fx.height);scheduler()});
+ // Intentional scrolling wins over the short focus handoff.
+ const cancelTypingReturn=()=>{if(typingReturnUntil){typingReturnUntil=0;scheduler()}};
+ window.addEventListener('wheel',cancelTypingReturn,{passive:true});
+ window.addEventListener('touchmove',cancelTypingReturn,{passive:true});
  input.addEventListener('keydown',pressKey);input.addEventListener('keyup',releaseKey);
  window.addEventListener('blur',()=>{animations.clear();fxctx.clearRect(0,0,fx.width,fx.height)});
  function showAnswer(p,text,gen){

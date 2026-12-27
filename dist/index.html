@@ -19,6 +19,7 @@
   <script src="typing-data.js" defer></script>
   <script src="phase6.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="visitors.js" defer></script>
   <link rel="stylesheet" href="rotary.css">
   <link rel="stylesheet" href="radial-navigation.css">
   <script src="rotary.js" defer></script>
@@ -45,7 +46,7 @@
     <button id="sound-btn" class="round-control" title="Toggle ambient audio" aria-label="Enable ambient audio" aria-pressed="false"><span class="audio-icon">♪</span></button>
     <button id="weather-btn" class="weather-btn" aria-expanded="false" aria-controls="weather-panel" title="Adjust sky and desktop"><span class="weather-symbol">☀</span><span class="time-display">--:--</span><span class="chevron"></span></button>
     <section id="weather-panel" class="weather-panel" aria-label="Atmosphere controls" hidden>
-      <div class="weather-head"><div><h2>Atmosphere</h2><p>Customize the sky &amp; workspace.</p></div><button class="weather-close" aria-label="Close atmosphere settings">×</button></div>
+      <div class="weather-head"><div><h2>Atmosphere</h2><p>Customize the sky &amp; workspace.</p></div><div class="weather-head-actions"><div class="visitor-control"><button id="visitor-eye" type="button" class="visitor-eye" aria-label="Show visitor counter" aria-expanded="false" aria-controls="visitor-count" title="Visitor counter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button><output id="visitor-count" class="visitor-count" aria-live="polite" hidden>—</output></div><button class="weather-close" aria-label="Close atmosphere settings">×</button></div></div>
       <div class="clock-dial"><div class="dial-arc"></div><div class="dial-ticks" aria-hidden="true"></div><div class="dial-hand" aria-hidden="true"></div><span class="dial-time scene-time-display">--:--</span><span class="dial-phase">Morning</span></div>
       <div class="slider-row"><label for="time-slider">Scene lighting</label><button class="live-time" id="use-current-time" aria-pressed="false">Use current time</button></div>
       <input id="time-slider" class="time-slider" type="range" min="0" max="1439" step="1" value="480" aria-label="Adjust scene lighting time">

@@ -153,9 +153,12 @@ window.Phase6?.setPrepareOnDemand(()=>{if(sequenceReady)window.Phase6?.prepare(s
 function requestTypingView(){
  // An early input focus completes the existing scroll-driven opening before
  // the separately rendered typing camera takes over, with no skipped poses.
- if(terminalPresent&&sequenceReady&&!reduced.matches&&scrollY<heroTravel*.79){
-  scrollTo({top:heroTravel*.82,behavior:sceneState.motion?'smooth':'auto'});
+ if(terminalPresent&&sequenceReady&&scrollY<heroHeight&&
+    ((!reduced.matches&&scrollY<heroTravel*.79)||scrollY>heroTravel)){
+  scrollTo({top:heroTravel*.82,behavior:sceneState.motion&&!reduced.matches?'smooth':'instant'});
+  return true;
  }
+ return false;
 }
 window.Phase6?.setTypingViewRequest(requestTypingView);
 window.addEventListener('scroll',schedulePaint,{passive:true});window.addEventListener('resize',markLayout,{passive:true});reduced.addEventListener?.('change',schedulePaint);

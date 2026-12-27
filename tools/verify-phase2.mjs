@@ -66,14 +66,17 @@ assert.equal(sliders[0].value,1439);
 vm.runInContext('localMinute=()=>0;syncLocalTime()',ctx);
 assert.equal(timeDisplays[0].textContent,'12:00 AM');
 assert.equal(sceneDisplays[0].textContent,'12:00 AM');
-// Explicit early input finishes the normal opening; never auto-scroll
-// back toward the opening after the sticky hero has ended.
+// Explicit input finishes the opening, and can return from the visible
+// post-sticky hero; no request is accepted once the hero is offscreen.
 vm.runInContext('terminalPresent=true;scrollY=heroTravel*.62;requestTypingView()',ctx);
 assert.equal(scrollRequests.length,1);
 assert.equal(scrollRequests[0].top,vm.runInContext('heroTravel*.82',ctx));
 assert.equal(scrollRequests[0].behavior,'smooth');
 vm.runInContext('scrollY=heroTravel*.9;requestTypingView();scrollY=heroTravel+180;requestTypingView()',ctx);
-assert.equal(scrollRequests.length,1);
+assert.equal(scrollRequests.length,2);
+assert.equal(scrollRequests[1].top,vm.runInContext('heroTravel*.82',ctx));
+vm.runInContext('scrollY=heroHeight;requestTypingView()',ctx);
+assert.equal(scrollRequests.length,2);
 vm.runInContext('scrollY=0;terminalPresent=false',ctx);
 vm.runInContext('drawFrame(0,true)',ctx);
 assert.equal(get('desktop-plane').style.opacity,0);

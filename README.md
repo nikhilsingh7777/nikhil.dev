@@ -86,3 +86,6 @@ This uses Workers Static Assets for all HTML/CSS/JS and CDN-cached renders, with
 If the first build ran on `main`, change Settings → Build → Production branch to `phase-6`, select a valid Cloudflare build API token, and trigger a fresh build from the updated branch instead of retrying the old `main` build. The `phase-6` repository root contains both `package.json` and `wrangler.jsonc`; the older Phase 5 branch does not have the Phase 6 build configuration.
 
 For manual deployment from your own authenticated terminal: `npm run deploy`. To configure the key safely: `npx wrangler secret put OPENROUTER_API_KEY` (enter the value at its hidden prompt).
+
+### Visitor counter
+The Atmosphere panel eye button reveals the shared count. It starts at a configured baseline of 500; the actual number of tracked anonymous browser profiles is separate. A local random browser ID is registered once per browser storage profile; reloads do not increment it, clearing storage or switching profiles may. The SQLite-backed Cloudflare Durable Object receives one registration per page load, deduplicates IDs atomically, and persists across deployments. No IP address, personal data, or third-party analytics service is stored by the counter. Wrangler creates the namespace through the visitors-v1 migration.
