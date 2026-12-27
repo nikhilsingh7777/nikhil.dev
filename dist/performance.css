@@ -37,3 +37,29 @@
 .device-render.sequence-ready[data-frame="0"] .laptop-canvas { visibility: hidden; }
 .live-time[aria-pressed="true"] { background: rgba(174,222,207,.32); }
 .desktop-panel .desktop-live-time { display: block; margin: -5px auto 9px; font-size: 10px; }
+
+/* While the physical camera moves, avoid expensive nested backdrop captures in
+   Chromium. Restore the exact original glass at the resting pose. */
+.device-render.is-camera-moving .desktop-bar,
+.device-render.is-camera-moving .desktop-widget,
+.device-render.is-camera-moving .desktop-dock,
+.device-render.is-camera-moving .desktop-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.device-render.is-camera-moving .desktop-clouds,
+.device-render.is-camera-moving .terminal-icon i,
+.hero-offscreen .desktop-clouds,
+.hero-offscreen .terminal-icon i { animation-play-state: paused; }
+.desktop-wallpaper video { opacity: 0; }
+.device-render.wallpaper-playing .desktop-wallpaper video { opacity: 1; }
+/* Opening the app is independent of API availability and video decoding. */
+.desktop-plane .ai-terminal.is-open { animation: terminal-appear .22s cubic-bezier(.16,1,.3,1) both; }
+@keyframes terminal-appear {
+  from { opacity: 0; transform: translateY(12px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+.motion-paused .desktop-plane .ai-terminal.is-open { animation: none; }
+@media(prefers-reduced-motion:reduce) {
+  .desktop-plane .ai-terminal.is-open { animation: none; }
+}

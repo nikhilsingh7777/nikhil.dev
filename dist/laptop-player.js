@@ -27,7 +27,7 @@
     for(let stride=8;stride>=1;stride/=2)for(let i=stride;i<count-1;i+=stride)if(!order.includes(i))order.push(i);
     return order;
   }
-  async function decodeFrameSequence(count,url,{width=sourceWidth,concurrency=4,onProgress=()=>{},order,deadlineMs=Infinity,fallbackUrl}={}){
+  async function decodeFrameSequence(count,url,{width=sourceWidth,concurrency=4,onProgress=()=>{},onFrame=()=>{},order,deadlineMs=Infinity,fallbackUrl}={}){
     const height=Math.round(width*sourceHeight/sourceWidth),frames=new Array(count);
     let next=0,settled=0,ready=0;
     const queue=order||Array.from({length:count},(_,i)=>i);
@@ -45,6 +45,7 @@
         if(typeof createImageBitmap==='function'){
           try{return await createImageBitmap(blob,{resizeWidth:width,resizeHeight:height,resizeQuality:'high'});}catch{}
         }
+        if(typeof document==='undefined')throw Error('Worker bitmap decode unavailable');
         const objectUrl=URL.createObjectURL(blob);
         try{
           const image=new Image();image.decoding='async';image.src=objectUrl;
@@ -59,7 +60,7 @@
       while(next<queue.length&&Date.now()<deadline){
         const i=queue[next++];
         for(let attempt=0;attempt<2;attempt++){
-          try{frames[i]=await decode(i,attempt);ready++;break}catch{}
+          try{frames[i]=await decode(i,attempt);ready++;onFrame(i,frames[i]);break}catch{}
         }
         settled++;onProgress(settled,count,ready);
       }
@@ -67,5 +68,50 @@
     await Promise.all(Array.from({length:Math.min(count,concurrency)},worker));
     return {frames,width,height,ready};
   }
-  window.LaptopPlayer={quadTransform,decodeFrameSequence,chooseDecodeProfile,framePriority};
+  // Transfer resized ImageBitmaps from a worker, so Chrome's fetch/decode and
+  // resizing cannot stall the page's input / projected DOM. Fall back on the
+  // identical decoder if worker startup, CSP, or native bitmap support fails.
+  async function decodeOpeningSequence(count,url,options={}){
+    if(typeof Worker!=='function'||typeof createImageBitmap!=='function')
+      return decodeFrameSequence(count,url,options);
+    const {onFrame=()=>{},onProgress=()=>{},fallbackUrl,order=framePriority(count),
+      width=sourceWidth,concurrency=4,deadlineMs=18000}=options;
+    const frames=new Array(count),height=Math.round(width*sourceHeight/sourceWidth),start=Date.now();
+    let worker,ready=0,settled=0,watchdog;
+    try{
+      worker=new Worker('frame-worker.js');
+      const result=await new Promise((resolve,reject)=>{
+        watchdog=setTimeout(()=>resolve(false),deadlineMs);
+        worker.onerror=()=>reject(Error('Frame worker unavailable'));
+        worker.onmessageerror=()=>reject(Error('Frame transfer unavailable'));
+        worker.onmessage=({data})=>{
+          if(data.type==='frame'){
+            if(!frames[data.index]){frames[data.index]=data.bitmap;ready++;onFrame(data.index,data.bitmap)}
+            else data.bitmap?.close?.();
+          }else if(data.type==='progress'){
+            settled=data.settled;onProgress(settled,count,ready);
+          }else if(data.type==='done')resolve(true);
+          else if(data.type==='error')reject(Error('Frame worker decode failed'));
+        };
+        worker.postMessage({count,urls:Array.from({length:count},(_,i)=>url(i)),
+          fallbackUrls:fallbackUrl?Array.from({length:count},(_,i)=>fallbackUrl(i)):null,
+          order,width,concurrency,deadlineMs});
+      });
+      if(result&&ready===count)return {frames,width,height,ready};
+    }catch{/* Main-thread fallback below. */}
+    finally{clearTimeout(watchdog);worker?.terminate()}
+    const remaining=order.filter(i=>!frames[i]),timeLeft=Math.max(0,deadlineMs-(Date.now()-start));
+    if(remaining.length&&timeLeft>0){
+      await decodeFrameSequence(count,url,{...options,order:remaining,deadlineMs:timeLeft,
+        onFrame(i,bitmap){if(!frames[i]){frames[i]=bitmap;ready++;onFrame(i,bitmap)}},
+        onProgress(done){onProgress(Math.min(count,settled+done),count,ready)}});
+    }
+    return {frames,width,height,ready};
+  }
+  // Terminal presence follows actually displayed physical poses, not requested
+  // scroll progress; a small hysteresis prevents flicker on trackpad reversals.
+  function terminalPresence(frame,wasVisible,inHero,last=44){
+    return inHero&&frame>=Math.round(last*(wasVisible ? .64 : .73));
+  }
+  (typeof window!=='undefined'?window:self).LaptopPlayer={quadTransform,decodeFrameSequence,decodeOpeningSequence,chooseDecodeProfile,framePriority,terminalPresence};
 })();

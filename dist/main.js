@@ -11,7 +11,7 @@ laptop.addEventListener('error',restoreOriginalPoster,{once:true});
 if(laptop.complete&&!laptop.naturalWidth)restoreOriginalPoster();
 const canvas=document.getElementById('laptop-canvas'),modelCtx=canvas.getContext('2d',{alpha:true});
 const loader=document.getElementById('sequence-loader'),loaderFill=document.getElementById('sequence-fill'),loaderPercent=document.getElementById('sequence-percent'),cue=document.getElementById('open-laptop');
-let frameImages=[],sequenceReady=false,sequenceFailed=false,currentFrame=-1,frameRaf=0,scrollCurrent=0,lastFrameTime=0,desktopVisible=false,desktopInteractive=false;
+let frameImages=new Array(frameData.length),sequenceReady=false,sequenceFailed=false,sequenceSettled=false,currentFrame=-1,frameRaf=0,scrollCurrent=0,lastFrameTime=0,desktopVisible=false,desktopInteractive=false;
 let activeTypingGeometry=null,activeTypingIndex=0;
 let renderWidth=0,renderHeight=0,heroTravel=1,pageTravel=1,heroHeight=0,layoutDirty=true,lastCopy=-1,lastCue='';
 const decodeProfile=LaptopPlayer.chooseDecodeProfile({
@@ -20,7 +20,10 @@ const decodeProfile=LaptopPlayer.chooseDecodeProfile({
 });
 const sequenceWidth=decodeProfile.width;
 const progressTrack=document.getElementById('sequence-track');
-let reportedPercent=-1,heroOffscreen=false,lastPageProgress=-1;
+let reportedPercent=-1,heroOffscreen=false,lastPageProgress=-1,terminalPresent=false,typingWarmTimer=0;
+const anchors=Array.from({length:Math.floor(LAST_FRAME/2)+1},(_,i)=>i*2);
+if(!anchors.includes(LAST_FRAME))anchors.push(LAST_FRAME);
+if(modelCtx){canvas.width=sequenceWidth;canvas.height=Math.round(sequenceWidth*810/1280);modelCtx.imageSmoothingEnabled=true;modelCtx.imageSmoothingQuality='high'}
 device.dataset.decodeWidth=String(sequenceWidth);
 device.dataset.decodeConcurrency=String(decodeProfile.concurrency);
 loader.hidden=false;cue.hidden=true;
@@ -65,27 +68,40 @@ function drawFrame(i,force=false){
   device.classList.add('sequence-ready');window.Phase6?.renderKeys();
  }else if(force)projectScreen(chosen);
 }
-const sequencePromise=(modelCtx?LaptopPlayer.decodeFrameSequence(frameData.length,frameUrl,{
- width:sequenceWidth,concurrency:decodeProfile.concurrency,order:LaptopPlayer.framePriority(frameData.length),deadlineMs:18000,fallbackUrl:originalFrameUrl,onProgress(done,total){
+const sequencePromise=(modelCtx?LaptopPlayer.decodeOpeningSequence(frameData.length,frameUrl,{
+ width:sequenceWidth,concurrency:decodeProfile.concurrency,order:LaptopPlayer.framePriority(frameData.length),deadlineMs:18000,fallbackUrl:originalFrameUrl,
+ onFrame(i,bitmap){
+  frameImages[i]=bitmap;
+  // Do not hold an early scroll behind a slow tail request. A usable set of
+  // evenly spaced poses is enough to begin; the remaining frames fill in.
+  if(!sequenceReady&&anchors.every(index=>frameImages[index])){sequenceReady=true;device.dataset.loadState='streaming';schedulePaint()}
+  else if(sequenceReady&&scrollY<heroHeight)schedulePaint();
+ },onProgress(done,total){
   const percent=Math.round(done/total*100);
   // Progress represents settled frame requests, not an artificial timer.
-  if(percent===reportedPercent)return;reportedPercent=percent;
+  if(percent<=reportedPercent)return;reportedPercent=percent;
   loaderPercent.textContent=percent+'%';loaderFill.style.transform='scaleX('+done/total+')';
   progressTrack?.setAttribute('aria-valuenow',String(percent));
  }
 }):Promise.resolve({ready:0})).then(result=>{
- frameImages=result.frames||[];
- sequenceReady=result.ready===frameData.length||(result.ready>=Math.ceil(frameData.length*.6)&&!!frameImages[0]&&!!frameImages[LAST_FRAME]);
+ sequenceSettled=true;frameImages=result.frames||[];
+ sequenceReady=result.ready===frameData.length||anchors.every(i=>frameImages[i])||(result.ready>=Math.ceil(frameData.length*.6)&&!!frameImages[0]&&!!frameImages[LAST_FRAME]);
  sequenceFailed=!sequenceReady;
- if(sequenceFailed){for(const bitmap of frameImages)bitmap?.close?.();frameImages=[];}
+ if(sequenceFailed){for(const bitmap of frameImages)bitmap?.close?.();frameImages=[];device.classList.remove('sequence-ready');plane.style.visibility='hidden';plane.inert=true;currentFrame=-1;}
  device.dataset.decodedFrames=String(result.ready);
- if(sequenceReady){canvas.width=result.width;canvas.height=result.height;modelCtx.imageSmoothingEnabled=true;modelCtx.imageSmoothingQuality='high'}
+ if(sequenceReady&&canvas.width!==result.width){canvas.width=result.width;canvas.height=result.height;currentFrame=-1}
  loader.hidden=true;cue.hidden=false;
  device.dataset.loadState=sequenceFailed?'fallback':result.ready===frameData.length?'ready':'partial';
  if(scrollY>=heroTravel)scrollCurrent=1;
  markLayout();
- if(sequenceReady)window.Phase6?.prepare(sequenceWidth);
-}).catch(()=>{sequenceFailed=true;loader.hidden=true;cue.hidden=false;device.dataset.loadState='fallback';schedulePaint()});
+ if(sequenceReady)scheduleTypingWarmup();
+}).catch(()=>{sequenceSettled=true;sequenceFailed=true;loader.hidden=true;cue.hidden=false;device.dataset.loadState='fallback';schedulePaint()});
+function scheduleTypingWarmup(){
+ if(typingWarmTimer||!sequenceSettled||!sequenceReady||heroOffscreen||window.Phase6?.ready)return;
+ typingWarmTimer=setTimeout(()=>{typingWarmTimer=0;
+  if(!heroOffscreen&&(!frameRaf||currentFrame===LAST_FRAME))window.Phase6?.prepare(sequenceWidth);
+ },450);
+}
 function paint(now){
  frameRaf=0;if(layoutDirty)measureLayout();
  const y=scrollY,p=clamp(y/heroTravel),dt=Math.max(1,Math.min(34,now-(lastFrameTime||now-16.67)));lastFrameTime=now;
@@ -100,8 +116,16 @@ function paint(now){
  }else if(p>=1){scrollCurrent=p}
  const x=reduced.matches?1:scrollCurrent;
  const requestedFrame=Math.round(clamp(x/.79)*LAST_FRAME);
- const typingAnimating=window.Phase6?.advance(now,sequenceReady&&requestedFrame===LAST_FRAME&&y<heroTravel+100&&!sequenceFailed,sceneState.motion&&!reduced.matches&&!offscreen);
+ // Paint and project the *actual* decoded frame first. Never open or hide
+ // the terminal from a requested frame which hasn't been displayed yet.
  if(sequenceReady&&!offscreen)drawFrame(requestedFrame);
+ const fullyOpen=sequenceReady&&currentFrame===LAST_FRAME&&requestedFrame===LAST_FRAME&&!offscreen;
+ terminalPresent=LaptopPlayer.terminalPresence(currentFrame,terminalPresent,!offscreen&&sequenceReady,LAST_FRAME);
+ const typingAnimating=window.Phase6?.advance(now,fullyOpen,sceneState.motion&&!reduced.matches&&!offscreen,terminalPresent);
+ if(sequenceReady&&!offscreen&&(window.Phase6?.getPose()?.index||0)!==activeTypingIndex)drawFrame(requestedFrame);
+ if(!offscreen&&sequenceSettled&&sequenceReady&&(fullyOpen||Math.abs(p-scrollCurrent)<.001))scheduleTypingWarmup();
+ const moving=!offscreen&&(requestedFrame!==LAST_FRAME||Math.abs(p-scrollCurrent)>.004||!!typingAnimating);
+ device.classList.toggle('is-camera-moving',moving);
  if(x!==lastCopy){
   const title=smooth((x-.105)/.21),name=smooth((x-.16)/.19),lift=smooth((x-.23)/.51),role=smooth((x-.27)/.26);
   hero.style.setProperty('--copy-opacity',String(title));hero.style.setProperty('--copy-y',(32-69*lift)+'px');
@@ -120,6 +144,7 @@ function paint(now){
 }
 function schedulePaint(){if(!frameRaf)frameRaf=requestAnimationFrame(paint)}
 window.Phase6?.setScheduler(schedulePaint);
+window.Phase6?.setPrepareOnDemand(()=>{if(sequenceSettled&&sequenceReady)window.Phase6?.prepare(sequenceWidth)});
 window.addEventListener('scroll',schedulePaint,{passive:true});window.addEventListener('resize',markLayout,{passive:true});reduced.addEventListener?.('change',schedulePaint);
 if(typeof ResizeObserver==='function'){const resize=new ResizeObserver(markLayout);resize.observe(device);resize.observe(hero);resize.observe(document.body)}
 document.fonts?.ready.then(markLayout);
@@ -204,14 +229,23 @@ setInterval(syncLocalTime,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncLocalTime()});
 window.addEventListener('focus',syncLocalTime);
 window.addEventListener('pageshow',syncLocalTime);
-let videoRequested=false;
+let videoRequested=false,videoWarmTimer=0;
 function updateVideo(){
  if(!video)return;
- const play=sceneState.motion&&desktopVisible&&desktopInteractive&&scrollY<heroHeight-100&&!document.hidden;
- if(play===videoRequested)return;
- videoRequested=play;
- if(play)video.play().then(()=>{if(!videoRequested)video.pause()}).catch(()=>{});
- else video.pause();
+ // Use the sharp poster during all camera movement, then play once the
+ // fully open composition has settled. The terminal never waits for video.
+ const play=sceneState.motion&&desktopVisible&&desktopInteractive&&currentFrame===LAST_FRAME&&
+   !device.classList.contains('is-camera-moving')&&scrollY<heroHeight-100&&!document.hidden;
+ if(!play){
+  if(videoWarmTimer){clearTimeout(videoWarmTimer);videoWarmTimer=0}
+  if(videoRequested){videoRequested=false;video.pause()}
+  return;
+ }
+ if(videoRequested||videoWarmTimer)return;
+ videoWarmTimer=setTimeout(()=>{
+  videoWarmTimer=0;videoRequested=true;
+  video.play().then(()=>{if(!videoRequested)video.pause();else device.classList.add('wallpaper-playing')}).catch(()=>{videoRequested=false});
+ },350);
 }
 document.addEventListener('visibilitychange',updateVideo);
 function setMotion(motion){sceneState.motion=motion;document.body.classList.toggle('motion-paused',!motion);document.querySelectorAll('.motion-switch').forEach(b=>b.setAttribute('aria-checked',String(motion)));updateVideo();drawRain()}
@@ -287,7 +321,7 @@ const sectionObs=new IntersectionObserver(entries=>{for(const entry of entries){
 document.querySelectorAll('main > section').forEach(s=>sectionObs.observe(s));
 const scrollCards=[...document.querySelectorAll('.scroll-card')],chapters=[...document.querySelectorAll('.exp-chapter')],rail=document.querySelector('.experience-rail'),leadershipEntries=[...document.querySelectorAll('.leadership-entry')],contactStage=document.querySelector('.contact-stage');let motionRaf=0;
 let closingTarget=1,closingProgress=1,closingRaf=0,closingStamp=0,closingRendered=-1;
-const motionValues=new WeakMap();let railActive=-1;
+const motionValues=new WeakMap();let railActive=-1,cardMotionInitialized=false;
 function motionVar(el,key,value){
  const next=Number(value.toFixed(3));let values=motionValues.get(el);
  if(!values){values=new Map();motionValues.set(el,values)}
@@ -320,6 +354,8 @@ function updateClosing(motion,view,r=contactStage?.getBoundingClientRect(),atBot
 }
 function updateCardMotion(){
  motionRaf=0;const motion=sceneState.motion&&!reduced.matches,view=innerHeight;
+ if(cardMotionInitialized&&motion&&scrollY<heroTravel-80)return;
+ cardMotionInitialized=true;
  // Read layout together BEFORE any style/class writes. Avoid forcing repeated
  // style and layout work between every card; only actual value changes are written.
  const cardRects=scrollCards.map(card=>card.getBoundingClientRect());

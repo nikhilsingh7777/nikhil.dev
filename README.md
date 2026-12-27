@@ -68,3 +68,7 @@ Both visible clocks follow the visitor's browser-local time, including exact min
 ## Corner fan navigation
 
 The rotary face and its seven section stops are unchanged. Clicking it unfolds a translucent quarter-disc with five staggered rays and five shortcuts: About, Experience, Projects, Connect, and Résumé. The résumé opens its existing PDF; the other sections remain reachable via all seven dial detents, wheel, keyboard arrows and Home/End. Gentle procedural clicks play only on direct interaction. The fan supports keyboard focus, Escape dismissal, reduced motion, and a compact corner layout on mobile.
+
+## Cross-browser rendering refinement
+
+The original 45 Blender opening frames, corrected shell frames, optical projection geometry, and typing poses stay unchanged. A dedicated worker fetches/decodes/resizes the opening and typing sequences and transfers ImageBitmaps to the main thread; browsers without worker bitmap support use bounded main-thread decoding. Evenly spaced opening poses allow progressive playback if a visitor scrolls before all requests settle. The terminal appears when an actually displayed pose exposes the screen, remains visible throughout the hero exit, and preserves the transcript on return. API availability is independent of terminal visibility. Its greeting is ready immediately. Video playback and typing warmup are deferred until the camera settles, and nested compositing effects are suspended during pose movement. The high-resolution keyboard detail still overlays the original registered physical poses.

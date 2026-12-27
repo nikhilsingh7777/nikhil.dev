@@ -47,6 +47,7 @@
         try {
           const img = new Image();
           img.decoding = 'async';
+          img.fetchPriority = 'low';
           img.src = frame.src;
           await img.decode();
           if (img.naturalWidth !== frame.width || img.naturalHeight !== frame.height) continue;
@@ -55,7 +56,7 @@
         } catch { /* Original keyboard remains available on failed asset loads. */ }
       }
     }
-    await Promise.all([loadNext(), loadNext(), loadNext()]);
+    await Promise.all([loadNext(), loadNext()]);
     detail.dataset.ready = String(decoded.size === frames.size);
     sync();
   }

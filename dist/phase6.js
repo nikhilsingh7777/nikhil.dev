@@ -5,7 +5,7 @@
  const content=el('terminal-content'),messages=el('terminal-messages'),input=el('terminal-input'),form=el('terminal-form'),send=el('terminal-send'),status=el('terminal-status'),announce=el('terminal-announcement'),intro=el('terminal-intro'),suggestions=el('terminal-suggestions'),pop=el('terminal-popout'),popBody=el('terminal-popout-body');
  const geom=window.TYPING_FRAMES||[],last=geom.length-1,reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const introText="Hi, I’m Nikhil! This is my interactive portfolio. Ask about the software I’ve shipped, my AI projects, or what I’m exploring in agentic AI.";
- let scheduler=()=>{},frames=[],ready=false,loading=false,full=false,opened=false,minimized=false,mode='local',pose=0,poseTarget=0,poseStamp=0,poseIndex=0,typing=false,fxRaf=0,animations=new Map(),generation=0,busy=false,introStarted=false,introTimer=0,messageTimer=0,previousQuestion='';
+ let scheduler=()=>{},prepareOnDemand=()=>{},frames=[],ready=false,loading=false,full=false,present=false,opened=false,minimized=false,mode='local',pose=0,poseTarget=0,poseStamp=0,poseIndex=0,typing=false,fxRaf=0,animations=new Map(),generation=0,busy=false,introStarted=false,messageTimer=0,previousQuestion='';
  const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),motionOn=()=>!reduced.matches&&!document.body.classList.contains('motion-paused');
  const setStatus=label=>{status.textContent=label};
  function scrollToEnd(){if(content.scrollHeight-content.scrollTop-content.clientHeight<200||busy)content.scrollTop=content.scrollHeight}
@@ -23,12 +23,13 @@
    return {row,p};
  }
  function writeIntro(){
-   if(introStarted)return;introStarted=true;
-   if(!motionOn()){intro.textContent=introText;return}
-   let i=0;const step=()=>{if(terminal.hidden||!motionOn()){intro.textContent=introText;return}i=Math.min(i+3,introText.length);intro.textContent=introText.slice(0,i);if(i<introText.length)introTimer=setTimeout(step,22)};
-   introTimer=setTimeout(step,270);
+   if(introStarted)return;introStarted=true;intro.textContent=introText;
  }
- function openTerminal(auto=false){if(auto&&minimized)return;terminal.hidden=false;requestAnimationFrame(()=>{if(!terminal.hidden)terminal.classList.add('is-open')});opened=true;minimized=false;writeIntro();if(!auto)readStatus()}
+ function openTerminal(auto=false){
+   if(auto&&minimized)return;
+   writeIntro();terminal.hidden=false;terminal.classList.add('is-open');opened=true;minimized=false;
+   if(!auto)readStatus();
+ }
  function closeTerminal(){minimized=true;opened=false;typing=false;input.blur();terminal.classList.remove('is-open');terminal.hidden=true;if(pop.open)pop.close();scheduler()}
  function togglePopout(){
    if(pop.open){pop.close();return}
@@ -41,15 +42,19 @@
    if(loading||ready||last<1)return;loading=true;
    // The original frame sequence has completed before these assets are requested.
    try{
-    const result=await LaptopPlayer.decodeFrameSequence(last,i=>'assets/typing/typing-'+String(i+1).padStart(2,'0')+'.webp',{width:Math.min(width,1024),concurrency:2});
+    const result=await LaptopPlayer.decodeOpeningSequence(last,i=>'assets/typing/typing-'+String(i+1).padStart(2,'0')+'.webp',{width:Math.min(width,1024),concurrency:2});
     if(result.ready===last){frames=[null,...result.frames];ready=true;device.dataset.typingReady='true';scheduler()}else{device.dataset.typingReady='partial';frames=[]}
    }catch{device.dataset.typingReady='false'}finally{loading=false}
  }
- function advance(now,isFullyOpen,motion){
-   if(isFullyOpen!==full){
-     full=isFullyOpen;
-     if(full&&!minimized&&!opened){openTerminal(true);readStatus()}
-     if(!full&&!pop.open){typing=false;if(document.activeElement===input)input.blur();terminal.classList.remove('is-open');terminal.hidden=true;opened=false}
+ function advance(now,isFullyOpen,motion,isPresent=isFullyOpen){
+   full=isFullyOpen;
+   if(isPresent!==present){
+     present=isPresent;
+     if(present&&!minimized&&!opened)openTerminal(true);
+     if(!present&&!pop.open){
+       typing=false;if(document.activeElement===input)input.blur();
+       terminal.classList.remove('is-open');terminal.hidden=true;opened=false;minimized=false;
+     }
    }
    poseTarget=full&&typing&&ready&&!pop.open?1:0;
    if(!motion){pose=poseTarget}
@@ -91,7 +96,7 @@
  function releaseKey(e){const k=animations.get(e.code);if(k){k.start=performance.now();k.held=false;renderKeys()}}
  input.addEventListener('focus',()=>{
    if(innerWidth<721&&!pop.open){togglePopout();return}
-   if(full&&!pop.open){typing=true;scheduler()}
+   if(present&&!pop.open){typing=true;prepareOnDemand();scheduler()}
  });
  input.addEventListener('blur',()=>{typing=false;animations.clear();fxctx.clearRect(0,0,fx.width,fx.height);scheduler()});
  input.addEventListener('keydown',pressKey);input.addEventListener('keyup',releaseKey);
@@ -125,5 +130,6 @@
  el('terminal-reset').addEventListener('click',()=>{generation++;previousQuestion='';busy=false;send.disabled=false;messages.textContent='';suggestions.hidden=false;input.value='';intro.textContent=introText;announce.textContent='Conversation cleared';readStatus()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){animations.clear();fxctx.clearRect(0,0,fx.width,fx.height)}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement===input){input.blur();typing=false;scheduler()}});
- window.Phase6={advance,getPose,prepare,renderKeys,setScheduler(fn){scheduler=fn},get isOpen(){return opened},get ready(){return ready}};
+ writeIntro();readStatus();
+ window.Phase6={advance,getPose,prepare,renderKeys,setScheduler(fn){scheduler=fn},setPrepareOnDemand(fn){prepareOnDemand=fn},get isOpen(){return opened},get ready(){return ready}};
 })();
