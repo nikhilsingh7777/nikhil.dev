@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const html=fs.readFileSync('dist/index.html','utf8'),kb=require('../dist/portfolio-knowledge.js');
+assert.ok(html.indexOf('data-project="search"')<html.indexOf('data-project="festival"'));
+assert.ok(!html.includes('class="project-impact"'));
+assert.match(html,/rotary-face/);assert.match(html,/bezel-brand-plane/);
+assert.match(kb.answer('tell me about your procts'),/DistilBERT/);
+assert.match(kb.answer('nikhil ke projects batao'),/DistilBERT/);
+assert.match(kb.answer('निखिल के प्रोजेक्ट्स बताओ'),/DistilBERT/);
+assert.match(kb.answer('where are whales migrating today?'),/don’t have a reliable answer/);
+const js=fs.readFileSync('dist/rotary.js','utf8');
+for(const event of ['pointerdown','pointermove','pointerup','pointercancel','wheel','keydown','scroll'])assert.ok(js.includes(event),event);
+assert.match(fs.readFileSync('server.mjs','utf8'),/const facts=knowledge.docs/);
+console.log('PASS: reordered and decluttered projects, standalone rotary controls and branding, typo and multilingual retrieval, full-context server.');

@@ -1,0 +1,14 @@
+{
+  "name": "nikhil-dev-phase6",
+  "version": "6.1.0-preview",
+  "private": true,
+  "description": "Interactive AI portfolio with rotary navigation",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server.mjs",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node tools/verify-phase2.mjs && node tools/verify-phase3.mjs && node tools/verify-phase4.mjs && node tools/verify-phase5.mjs && node tools/verify-phase6.mjs && node tools/verify-rotary.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

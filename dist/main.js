@@ -8,6 +8,7 @@ const frameUrl=i=>'assets/laptop/laptop-'+String(i).padStart(3,'0')+'.webp';
 const canvas=document.getElementById('laptop-canvas'),modelCtx=canvas.getContext('2d',{alpha:true});
 const loader=document.getElementById('sequence-loader'),loaderFill=document.getElementById('sequence-fill'),loaderPercent=document.getElementById('sequence-percent'),cue=document.getElementById('open-laptop');
 let frameImages=[],sequenceReady=false,sequenceFailed=false,currentFrame=-1,frameRaf=0,scrollCurrent=0,lastFrameTime=0,desktopVisible=false,desktopInteractive=false;
+let activeTypingGeometry=null,activeTypingIndex=0;
 let renderWidth=0,renderHeight=0,heroTravel=1,pageTravel=1,heroHeight=0,layoutDirty=true,lastCopy=-1,lastCue='';
 const constrained=innerWidth<720||(navigator.deviceMemory&&navigator.deviceMemory<=4);
 const sequenceWidth=constrained?832:clamp(Math.ceil(device.clientWidth*Math.min(devicePixelRatio||1,2)/64)*64,832,1280);
@@ -20,7 +21,7 @@ function measureLayout(){
  if(currentFrame>=0)projectScreen(currentFrame);
 }
 function projectScreen(i){
- const f=frameData[i];if(!f||!renderWidth||!renderHeight)return;
+ const f=activeTypingGeometry||frameData[i];if(!f||!renderWidth||!renderHeight)return;
  const matrix=f.visibility>.035?LaptopPlayer.quadTransform(f.corners,renderWidth,renderHeight):null;
  const opacity=matrix?smooth((f.visibility-.10)/.40):0;
  if(matrix)plane.style.transform='matrix3d('+matrix.join(',')+')';
@@ -40,12 +41,17 @@ function drawFrame(i,force=false){
   }
  }
  if(chosen<0)return;
- if(chosen!==currentFrame){
+ const typingPose=window.Phase6?.getPose();
+ if(typingPose)chosen=LAST_FRAME;
+ const typingIndex=typingPose?.index||0;
+ if(chosen!==currentFrame||typingIndex!==activeTypingIndex){
   // A single synchronous RAF commits pixels and their matching optical projection.
   modelCtx.clearRect(0,0,canvas.width,canvas.height);
-  modelCtx.drawImage(frameImages[chosen],0,0,canvas.width,canvas.height);
+  if(typingPose)modelCtx.drawImage(typingPose.bitmap,0,0,canvas.width,canvas.height);
+  else modelCtx.drawImage(frameImages[chosen],0,0,canvas.width,canvas.height);
+  activeTypingGeometry=typingPose?.geometry||null;activeTypingIndex=typingIndex;
   currentFrame=chosen;device.dataset.frame=String(chosen);projectScreen(chosen);
-  device.classList.add('sequence-ready');
+  device.classList.add('sequence-ready');window.Phase6?.renderKeys();
  }else if(force)projectScreen(chosen);
 }
 const sequencePromise=(modelCtx?LaptopPlayer.decodeFrameSequence(frameData.length,frameUrl,{
@@ -60,6 +66,7 @@ const sequencePromise=(modelCtx?LaptopPlayer.decodeFrameSequence(frameData.lengt
  device.dataset.loadState=sequenceFailed?'fallback':result.ready===frameData.length?'ready':'partial';
  if(scrollY>=heroTravel)scrollCurrent=1;
  markLayout();
+ if(sequenceReady)window.Phase6?.prepare(sequenceWidth);
 }).catch(()=>{sequenceFailed=true;loader.hidden=true;cue.hidden=false;device.dataset.loadState='fallback';schedulePaint()});
 function paint(now){
  frameRaf=0;if(layoutDirty)measureLayout();
@@ -72,7 +79,9 @@ function paint(now){
   if(Math.abs(p-scrollCurrent)<.001)scrollCurrent=p;
  }else if(p>=1){scrollCurrent=p}
  const x=reduced.matches?1:scrollCurrent;
- if(sequenceReady)drawFrame(Math.round(clamp(x/.79)*LAST_FRAME));
+ const requestedFrame=Math.round(clamp(x/.79)*LAST_FRAME);
+ const typingAnimating=window.Phase6?.advance(now,sequenceReady&&requestedFrame===LAST_FRAME&&scrollY<heroTravel+100&&!sequenceFailed,sceneState.motion&&!reduced.matches);
+ if(sequenceReady)drawFrame(requestedFrame);
  if(x!==lastCopy){
   const title=smooth((x-.105)/.21),name=smooth((x-.16)/.19),lift=smooth((x-.23)/.51),role=smooth((x-.27)/.26);
   root.style.setProperty('--copy-opacity',String(title));root.style.setProperty('--copy-y',(32-69*lift)+'px');
@@ -85,9 +94,10 @@ function paint(now){
  if(cueLabel!==lastCue){document.querySelector('.scroll-label').textContent=cueLabel;lastCue=cueLabel}
  updateVideo();
  if(sceneState.weather==='rain'&&!sceneState.motion&&desktopVisible)drawRain();
- if((sequenceReady||sequenceFailed)&&!reduced.matches&&Math.abs(p-scrollCurrent)>.001)frameRaf=requestAnimationFrame(paint);
+ if(typingAnimating||((sequenceReady||sequenceFailed)&&!reduced.matches&&Math.abs(p-scrollCurrent)>.001))frameRaf=requestAnimationFrame(paint);
 }
 function schedulePaint(){if(!frameRaf)frameRaf=requestAnimationFrame(paint)}
+window.Phase6?.setScheduler(schedulePaint);
 window.addEventListener('scroll',schedulePaint,{passive:true});window.addEventListener('resize',markLayout,{passive:true});reduced.addEventListener?.('change',schedulePaint);
 if(typeof ResizeObserver==='function'){const resize=new ResizeObserver(markLayout);resize.observe(device);resize.observe(hero);resize.observe(document.body)}
 document.fonts?.ready.then(markLayout);

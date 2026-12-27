@@ -1,0 +1,73 @@
+/* Independent projected portfolio terminal and typing camera. */
+.phase2-hero .hero-device-wrap{transform:translate3d(-50%,var(--typing-shift,0px),0);}
+#keyboard-fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none;object-fit:fill;}
+.device-render.sequence-ready #keyboard-fx{display:block;z-index:3;}
+.device-render .desktop-plane{z-index:4;}
+.ai-terminal[hidden]{display:none!important}
+.ai-terminal{position:absolute;z-index:8;left:3.2%;top:7.8%;width:66%;height:76%;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;box-sizing:border-box;border-radius:15px;border:1.5px solid #b2ccdd85;background:linear-gradient(125deg,#132b3ff5 1%,#0d1a2bee 52%,#101f34f7);box-shadow:0 20px 55px #0614279c,inset 0 1px 0 #e6f0ff18;color:#e5ebf2;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;transform-origin:48% 0;opacity:0;transform:translateY(26px) scale(.975);pointer-events:none;transition:transform .48s cubic-bezier(.16,1,.3,1),opacity .36s ease;contain:layout paint style}
+.ai-terminal.is-open{opacity:1;transform:none;pointer-events:auto}
+.terminal-titlebar{height:43px;flex:0 0 43px;background:linear-gradient(180deg,#3d5366c0,#23364ce8);display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid #dbeafe19}
+.terminal-controls{display:flex;align-items:center;gap:7px}
+.terminal-controls button{border:0;background:transparent;padding:0;display:grid;place-items:center;width:22px;height:30px;cursor:pointer}
+.terminal-controls button span{width:14px;height:14px;border-radius:50%;display:block;box-shadow:inset 0 1px 2px #ffffff6b;background:#e17c78}
+.terminal-controls button:nth-child(2) span{background:#e4bd66}
+.terminal-controls button:nth-child(3) span{background:#73c7a0}
+.terminal-controls button:hover span{outline:2px solid #ffffff75}
+.terminal-title{font:600 15px/1.2 system-ui,sans-serif;color:#ecf3f8;text-align:center;white-space:nowrap}
+.terminal-title span{color:#a7bcd2;margin:0 5px}
+.terminal-icon{width:29px;height:29px;position:relative;display:block;flex:0 0 29px;border-radius:9px;background:linear-gradient(145deg,#8bd9e833,#8e9af73d);border:1px solid #b5eaff37;overflow:hidden}
+.terminal-icon i{position:absolute;width:18px;height:7px;left:5px;top:10px;border-radius:50%;border:1px solid #aaf3e9;transform:rotate(0deg);animation:terminal-orbit 7s linear infinite}
+.terminal-icon i:nth-child(2){transform:rotate(60deg);animation-delay:-2.333s}.terminal-icon i:nth-child(3){transform:rotate(120deg);animation-delay:-4.666s}
+.terminal-icon b{position:absolute;width:4px;height:4px;left:12px;top:12px;border-radius:50%;background:#e3f8ff;box-shadow:0 0 6px #83ebf8}
+@keyframes terminal-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.terminal-status{height:34px;flex:0 0 34px;padding:0 17px;display:flex;align-items:center;gap:8px;color:#b7d0d9;font:600 13px/1.2 system-ui,sans-serif;border-bottom:1px solid #d1e5ff19}
+.terminal-state-dot{width:7px;height:7px;border-radius:50%;background:#85d9bb;box-shadow:0 0 8px #82d1bd8c}
+.terminal-status button{margin-left:auto;border:0;background:none;color:#c9d9e8;font:inherit;cursor:pointer;padding:6px 2px}
+.terminal-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 20px 10px;scrollbar-width:thin;scrollbar-color:#667d9160 transparent}
+.terminal-content:focus{outline:1px solid #8fd3dc;outline-offset:-2px}
+.terminal-welcome{color:#aac4d9;font-size:16px;line-height:1.35;margin-bottom:17px;white-space:normal}
+.terminal-prefix{color:#75d7ba;font-weight:650}.terminal-command{color:#c9d8e9}
+.terminal-message{display:flex;align-items:flex-start;gap:10px;margin:0 0 13px;color:#dbe8f1;font-size:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.terminal-message p{margin:0;min-width:0}
+.terminal-bot-mark{color:#89dcca;flex:0 0 19px;font-size:20px;line-height:1.35}
+.terminal-message.user{color:#e8d9b9;font-size:17px}.terminal-message.user .terminal-bot-mark{color:#e2bc79}
+.terminal-message.thinking p::after{content:'…';animation:terminal-thinking 1.4s ease infinite}
+@keyframes terminal-thinking{50%{opacity:.3}}
+.terminal-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 17px 29px}
+.terminal-suggestions button{font:600 13.5px/1.3 system-ui,sans-serif;color:#c5e8e9;border:1px solid #a5e2df3b;border-radius:7px;background:#83cbd412;padding:7px 10px;cursor:pointer;transition:background .18s,transform .18s}
+.terminal-suggestions button:hover{background:#9ddde92e;transform:translateY(-1px)}
+.terminal-form{display:flex;align-items:center;gap:11px;margin:0 15px;border:1px solid #87bbd348;border-radius:9px;background:#0a1a2abe;min-height:43px;padding:3px 7px 3px 13px;flex:0 0 auto}
+.terminal-form:focus-within{border-color:#82dfd998;box-shadow:0 0 0 2px #9cdccc25}
+.terminal-prompt{font-size:22px;color:#84e0c8}
+.terminal-form input{min-width:0;flex:1;outline:none;border:none;background:none;color:#fbfdff;font:inherit;font-size:18px;padding:8px 0;caret-color:#82dfd9}
+.terminal-form input::placeholder{color:#a7b5c6;font-size:16px}
+.terminal-form button{height:34px;min-width:37px;border:1px solid #bee0ef42;border-radius:7px;background:#b5dbf125;color:#cce7e9;font-size:21px;cursor:pointer}
+.terminal-form button:hover{background:#a7ddf14f}
+.terminal-form button:disabled{opacity:.4;cursor:wait}
+.terminal-hint{margin:8px 19px 11px;color:#acbdd0;font:500 12px/1.2 system-ui,sans-serif;flex:0 0 auto}.terminal-hint span{padding:0 5px}
+.ai-terminal .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.terminal-popout{padding:0;width:min(680px,94vw);max-width:94vw;height:min(580px,85dvh);max-height:85dvh;overflow:hidden;border:0;background:transparent;border-radius:18px;box-shadow:0 20px 70px #081624a8}
+.terminal-popout::backdrop{background:#14283b70;backdrop-filter:blur(5px)}
+#terminal-popout-body{width:100%;height:100%}
+.terminal-popout .ai-terminal{position:relative;inset:auto;width:100%;height:100%;opacity:1;transform:none;contain:none;pointer-events:auto;font-size:16px}
+.terminal-popout .terminal-message{font-size:16px}
+.terminal-popout .terminal-form input{font-size:16px}
+.terminal-popout .terminal-form input::placeholder{font-size:14px}
+.desktop-dock .dock-stack{font:inherit;cursor:pointer}
+.motion-paused .ai-terminal,.motion-paused .terminal-suggestions button{transition:none}
+.motion-paused .terminal-icon i,.motion-paused .terminal-message.thinking p::after{animation:none}
+@media(max-width:720px){.ai-terminal{left:4%;width:72%;height:78%}.terminal-title{font-size:14px}.terminal-popout .terminal-title{font-size:12px}.terminal-popout .terminal-controls{gap:2px}.terminal-popout .terminal-content{padding:14px}.terminal-popout .terminal-suggestions{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.ai-terminal,.terminal-suggestions button{transition:none}.terminal-icon i,.terminal-message.thinking p::after{animation:none}}
+
+/* Keep desktop typography independent from the page's light-theme paragraph styles. */
+.ai-terminal .terminal-message p{color:inherit;font-size:inherit;line-height:inherit}
+.ai-terminal .terminal-message{font-size:20px;color:#edf5fb}
+.ai-terminal .terminal-message.user{font-size:19px;color:#f5dfaf}
+.ai-terminal .terminal-welcome{font-size:17px}
+.ai-terminal .terminal-form input{font-size:20px}
+.ai-terminal .terminal-form input::placeholder{font-size:18px}
+.terminal-popout .ai-terminal .terminal-message{font-size:16px}
+.terminal-popout .ai-terminal .terminal-form input{font-size:16px}
+.terminal-popout .ai-terminal .terminal-form input::placeholder{font-size:14px}
+/* The scroll cue belongs beneath the laptop, never on the exposed trackpad. */
+.phase2-hero:has(.device-render[data-typing-pose]:not([data-typing-pose="0"])) .hero-footer{opacity:0;visibility:hidden;pointer-events:none}

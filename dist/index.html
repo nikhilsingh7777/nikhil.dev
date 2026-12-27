@@ -11,15 +11,21 @@
   <link rel="stylesheet" href="phase3.css">
   <link rel="stylesheet" href="phase4.css">
   <link rel="stylesheet" href="phase5.css">
+  <link rel="stylesheet" href="phase6.css">
   <script src="laptop-data.js" defer></script>
   <script src="laptop-player.js" defer></script>
+  <script src="portfolio-knowledge.js" defer></script>
+  <script src="typing-data.js" defer></script>
+  <script src="phase6.js" defer></script>
   <script src="main.js" defer></script>
+  <link rel="stylesheet" href="rotary.css">
+  <script src="rotary.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#about">Skip to content</a>
 <div class="ambient ambient-v2" aria-hidden="true"><div class="sky-dome"></div><div class="sun-glow"></div><div class="cloud-field cloud-a"></div><div class="cloud-field cloud-b"></div><div class="sky-stars"></div><canvas id="sky-rain"></canvas><div class="sky-grain"></div></div>
 <header class="site-header phase2-header">
-  <button id="menu-btn" class="menu-btn" aria-label="Open navigation" aria-controls="navigation-panel" aria-expanded="false"><span></span><span></span><span></span></button>
+  <button id="menu-btn" class="menu-btn" aria-label="Open navigation" aria-controls="navigation-panel" aria-expanded="false"><i class="rotary-shell" aria-hidden="true"><b class="rotary-face"><i class="rotary-mark"></i><i class="rotary-core"></i></b></i><span class="rotary-label" aria-hidden="true">Home</span></button>
   <nav aria-label="Main navigation" class="nav-links" id="navigation-panel" inert>
     <div class="nav-profile"><span class="nav-monogram">ns.</span><div><strong>Nikhil Singh</strong><small>Portfolio</small></div></div>
     <div class="nav-slider" aria-hidden="true"></div>
@@ -53,18 +59,43 @@
       <div class="device-ground-shadow" aria-hidden="true"></div>
       <div class="device-render" id="device-render">
         <img id="laptop-render" class="laptop-render" src="assets/laptop/laptop-000.webp" alt="Photoreal 3D space-gray laptop opening as you scroll" fetchpriority="high" draggable="false">
+        <canvas id="keyboard-fx" width="1024" height="648" aria-hidden="true"></canvas>
         <canvas id="laptop-canvas" class="laptop-canvas" role="img" aria-label="3D-rendered laptop opening as you scroll"></canvas>
+        <div class="bezel-brand-plane" aria-hidden="true"><img src="assets/apple-mark.svg" alt=""></div>
         <div class="desktop-plane" id="desktop-plane" inert>
           <div class="desktop-wallpaper"><video id="desktop-video" src="assets/valley-motion.mp4" poster="assets/valley.webp" muted loop playsinline preload="none"></video><div class="desktop-tint"></div><div class="desktop-clouds"></div><canvas class="desktop-rain" id="desktop-drops" width="1000" height="625" aria-hidden="true"></canvas></div>
           <div class="desktop-bar">
-            <span class="desktop-logo">ns.</span><span class="desktop-title">Workspace</span><a href="#projects">Projects</a><a href="#about">About</a>
+            <span class="desktop-logo"><img src="assets/apple-mark.svg" alt="Apple"></span><span class="desktop-title">Workspace</span><a href="#projects">Projects</a><a href="#about">About</a>
             <div class="desktop-status"><span class="desktop-wifi" aria-label="Connected"><i></i><i></i><i></i></span><span class="desktop-battery" aria-label="Battery"></span><button id="desktop-weather-toggle" aria-label="Adjust workspace weather" aria-expanded="false"><span class="weather-symbol">☀</span> <span class="time-display">3:00 PM</span></button></div>
           </div>
           
           <div class="desktop-widget"><span>IIT ROORKEE</span><strong>Explore.<br>Build. Repeat.</strong><small>Curiosity, written in code.</small></div>
           <div class="desktop-dock" aria-label="Workspace shortcuts">
-            <a href="#about" title="About me" class="dock-about"><span class="dock-portrait" aria-hidden="true"></span><span class="dock-label">About</span></a><a href="#projects" title="Projects" class="dock-projects"><span class="dock-folder" aria-hidden="true"></span><span class="dock-label">Projects</span></a><a href="#stack" title="Toolkit" class="dock-stack"><span class="dock-terminal" aria-hidden="true">›_</span><span class="dock-label">Toolkit</span></a><a href="#experience" title="Experience" class="dock-work"><span class="dock-briefcase" aria-hidden="true"></span><span class="dock-label">Experience</span></a><a href="#contact" title="Contact" class="dock-contact"><span class="dock-envelope" aria-hidden="true"></span><span class="dock-label">Contact</span></a><button class="dock-settings" id="desktop-settings" aria-label="Open workspace settings"><span class="dock-gear" aria-hidden="true">⚙</span><span class="dock-label">Atmosphere</span></button>
+            <a href="#about" title="About me" class="dock-about"><span class="dock-portrait" aria-hidden="true"></span><span class="dock-label">About</span></a><a href="#projects" title="Projects" class="dock-projects"><span class="dock-folder" aria-hidden="true"></span><span class="dock-label">Projects</span></a><button type="button" id="terminal-dock" class="dock-stack" aria-label="Open AI portfolio terminal"><span class="dock-terminal" aria-hidden="true">›_</span><span class="dock-label">AI terminal</span></button><a href="#experience" title="Experience" class="dock-work"><span class="dock-briefcase" aria-hidden="true"></span><span class="dock-label">Experience</span></a><a href="#contact" title="Contact" class="dock-contact"><span class="dock-envelope" aria-hidden="true"></span><span class="dock-label">Contact</span></a><button class="dock-settings" id="desktop-settings" aria-label="Open workspace settings"><span class="dock-gear" aria-hidden="true">⚙</span><span class="dock-label">Atmosphere</span></button>
           </div>
+          <section id="ai-terminal" class="ai-terminal" aria-label="Nikhil's AI portfolio terminal" hidden>
+            <header class="terminal-titlebar">
+              <div class="terminal-controls"><button type="button" id="terminal-close" aria-label="Close terminal"><span></span></button><button type="button" id="terminal-minimize" aria-label="Minimize terminal"><span></span></button><button type="button" id="terminal-expand" aria-label="Expand terminal"><span></span></button></div>
+              <span class="terminal-title">nikhil.dev <span>·</span> interactive portfolio</span>
+              <span class="terminal-icon" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+            </header>
+            <div class="terminal-status"><span class="terminal-state-dot" aria-hidden="true"></span><span id="terminal-status">Portfolio assistant · loading</span><button type="button" id="terminal-reset" aria-label="Clear conversation">clear</button></div>
+            <div class="terminal-content" tabindex="0" aria-label="Conversation" id="terminal-content">
+              <div class="terminal-welcome"><span class="terminal-prefix">nikhil@workspace:~$</span><span class="terminal-command"> portfolio --interactive</span></div>
+              <div class="terminal-message assistant"><span class="terminal-bot-mark" aria-hidden="true">✦</span><p id="terminal-intro"></p></div>
+              <div class="terminal-suggestions" id="terminal-suggestions" aria-label="Suggested questions">
+                <button type="button" data-question="What AI projects has Nikhil built?">AI projects</button><button type="button" data-question="Tell me about Nikhil's work experience.">Experience</button><button type="button" data-question="What is Nikhil exploring in agentic AI?">Agentic AI</button>
+              </div>
+              <div id="terminal-messages"></div>
+            </div>
+            <form id="terminal-form" class="terminal-form">
+              <span class="terminal-prompt" aria-hidden="true">❯</span>
+              <input id="terminal-input" name="question" type="text" maxlength="600" autocomplete="off" spellcheck="false" placeholder="Ask me anything about Nikhil…" aria-label="Ask about Nikhil">
+              <button type="submit" id="terminal-send" aria-label="Send question"><span>↵</span></button>
+            </form>
+            <p class="terminal-hint" id="terminal-hint">Enter to ask <span>·</span> Portfolio answers only</p>
+            <div class="sr-only" role="status" aria-live="polite" id="terminal-announcement"></div>
+          </section>
           <section class="desktop-panel" id="desktop-panel" aria-label="Workspace atmosphere" hidden>
             <header><strong>Workspace atmosphere</strong><button id="desktop-panel-close" aria-label="Close workspace settings">×</button></header>
             <div class="desktop-panel-time time-display">3:00 PM</div><input id="desktop-time" type="range" min="0" max="1435" step="5" value="900" aria-label="Workspace scene time">
@@ -113,7 +144,7 @@
 <section id="experience" class="section experience-section">
   <div class="section-container">
     <div class="section-kicker reveal"><span class="kicker-dot"></span> EXPERIENCE</div>
-    <div class="section-heading reveal"><h2>Work in <em>the wild.</em></h2><p>Where software meets real-world constraints.</p></div>
+    <div class="section-heading reveal"><h2>Work in <em>the wild.</em></h2></div>
     <div class="experience-layout">
       <aside class="experience-rail" aria-label="Experience timeline"><div class="rail-track"><i></i></div><div class="rail-links"><a href="#uv-stacks" class="active" aria-current="location"><span class="rail-dot"></span><time>Apr – Aug 2026</time><strong>UV Stacks Logistics</strong></a><a href="#pathosstory"><span class="rail-dot"></span><time>Aug 2025 – Feb 2026</time><strong>PathosStory</strong></a></div><a class="experience-resume" href="assets/Nikhil-Singh-Resume.pdf" target="_blank" rel="noopener">View full résumé ↗</a></aside>
       <div class="experience-stories">
@@ -142,19 +173,19 @@
   <div class="section-container">
     <div class="section-heading reveal"><h2>Ideas made <em>real.</em></h2></div>
     <div class="projects-list phase2-project-list">
-      <article class="project-card dossier reveal" data-project="festival">
-        <div class="project-visual festival-visual"><div class="project-image panel-1"></div></div>
-        <div class="project-info"><div class="project-category">EVENT INFRASTRUCTURE · 2024–26</div><h3>Ticketing &amp; room allocation</h3><p>A seamless festival experience, from entry to accommodation.</p><div class="project-impact"><span>3,000+ participants</span><span>99.9% uptime</span><span>2,000+ rooms</span></div><div class="project-actions"><button class="case-btn" data-detail="festival">Explore project</button><a href="https://cognizance.org.in" target="_blank" rel="noopener noreferrer">Visit site</a></div></div>
-        <a class="qr-tag" href="https://cognizance.org.in" target="_blank" rel="noopener noreferrer" aria-label="Open Cognizance website"><img src="assets/qr-festival.png" alt="QR code to Cognizance website"><span>SCAN TO EXPLORE</span><div class="project-mark" aria-hidden="true"></div></a>
-      </article>
       <article class="project-card dossier reveal" data-project="search">
         <div class="project-visual search-visual"><div class="project-image panel-2"></div></div>
-        <div class="project-info"><div class="project-category">AI &amp; SEARCH · 2025</div><h3>Authentic blog search</h3><p>Discover meaningful sources with a quality-first search pipeline.</p><div class="project-impact"><span>30 → 10 candidates</span><span>Content intelligence</span></div><div class="project-actions"><button class="case-btn" data-detail="search">Explore project</button><a href="https://github.com/gk10092004/search-engine" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
+        <div class="project-info"><div class="project-category">AI &amp; SEARCH · 2025</div><h3>Authentic blog search</h3><p>Discover meaningful sources with a quality-first search pipeline.</p><div class="project-actions"><button class="case-btn" data-detail="search">Explore project</button><a href="https://github.com/gk10092004/search-engine" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
         <a class="qr-tag" href="https://github.com/gk10092004/search-engine" target="_blank" rel="noopener noreferrer" aria-label="Open blog search GitHub repo"><img src="assets/qr-search.png" alt="QR code to search engine GitHub repository"><span>SCAN FOR CODE</span><div class="project-mark" aria-hidden="true"></div></a>
+      </article>
+      <article class="project-card dossier reveal" data-project="festival">
+        <div class="project-visual festival-visual"><div class="project-image panel-1"></div></div>
+        <div class="project-info"><div class="project-category">EVENT INFRASTRUCTURE · 2024–26</div><h3>Ticketing &amp; room allocation</h3><p>A seamless festival experience, from entry to accommodation.</p><div class="project-actions"><button class="case-btn" data-detail="festival">Explore project</button><a href="https://cognizance.org.in" target="_blank" rel="noopener noreferrer">Visit site</a></div></div>
+        <a class="qr-tag" href="https://cognizance.org.in" target="_blank" rel="noopener noreferrer" aria-label="Open Cognizance website"><img src="assets/qr-festival.png" alt="QR code to Cognizance website"><span>SCAN TO EXPLORE</span><div class="project-mark" aria-hidden="true"></div></a>
       </article>
       <article class="project-card dossier reveal" data-project="extension">
         <div class="project-visual extension-visual"><div class="project-image panel-3"></div></div>
-        <div class="project-info"><div class="project-category">BROWSER TOOLS · 2025</div><h3>Input-Box Everywhere</h3><p>A smarter way to work with text, right inside your browser.</p><div class="project-impact"><span>WebExtensions API</span><span>Gemini</span></div><div class="project-actions"><button class="case-btn" data-detail="extension">Explore project</button><a href="https://github.com/nikhilsingh7777/GoogleDeveloper_Student_club-FirefoxExtension" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
+        <div class="project-info"><div class="project-category">BROWSER TOOLS · 2025</div><h3>Input-Box Everywhere</h3><p>A smarter way to work with text, right inside your browser.</p><div class="project-actions"><button class="case-btn" data-detail="extension">Explore project</button><a href="https://github.com/nikhilsingh7777/GoogleDeveloper_Student_club-FirefoxExtension" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
         <a class="qr-tag" href="https://github.com/nikhilsingh7777/GoogleDeveloper_Student_club-FirefoxExtension" target="_blank" rel="noopener noreferrer" aria-label="Open Firefox extension GitHub repo"><img src="assets/qr-extension.png" alt="QR code to Firefox extension GitHub repository"><span>SCAN FOR CODE</span><div class="project-mark" aria-hidden="true"></div></a>
       </article>
     </div>
@@ -217,6 +248,7 @@
   </div>
 </section>
 </main>
+<dialog id="terminal-popout" class="terminal-popout" aria-label="Portfolio assistant"><div id="terminal-popout-body"></div></dialog>
 <dialog id="project-dialog"><div class="dialog-inner"><button class="dialog-close" aria-label="Close project details">×</button><div id="dialog-content"></div></div></dialog>
 </body>
 </html>

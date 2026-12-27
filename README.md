@@ -1,11 +1,46 @@
-# Nikhil Singh — Beyond the Screen
+# Nikhil.dev — Phase 6.1 rotary preview
 
-Stable Phase 5 portfolio. Static site files are in `dist/`; source tools and regression scripts are in `tools/`.
+Recovered from the Phase 6 preview archive. The Phase 5 baseline was previously recorded as commit `a80b5ea86d448cca2955d49d6a03c3eb4c052f07`.
 
-## Run locally
+## Run on your Mac
 
-```sh
-python3 -m http.server 8000 --directory dist
+Use Node.js 22 or newer (no npm dependencies):
+
+```bash
+npm run dev
 ```
 
-Open http://localhost:8000. Run `node tools/verify-phase2.mjs` through `node tools/verify-phase5.mjs` from the repository root. The public snapshot excludes the private hosting configuration. Never commit API keys or `.env` files.
+Open http://127.0.0.1:4173. Scroll until the laptop opens completely. The terminal launches automatically. Click inside the input and type to activate the Blender typing camera and the screen-registered keypress animation. Use the green window button to expand the assistant; on mobile the input opens in a readable dialog.
+
+The local assistant works without a key and explicitly labels answers as local.
+
+## Connect the genuine AI service
+
+1. Create a key at https://openrouter.ai/keys.
+2. Copy the example file: `cp .env.example .env`.
+3. Add your key to `OPENROUTER_API_KEY` in the private `.env` file.
+4. Restart `npm run dev`. The status will indicate OpenRouter mode when configured.
+
+The key is used only by the local Node server. The browser never receives it. Requests use the free-only `openrouter/free` model router with an app-wide maximum of 45 requests/day, 12/minute, per-client throttling, a 15-second timeout and 280 output tokens. If unavailable, the app returns labeled local answers rather than a paid fallback. Limits and free model availability are provider-controlled. Production public hosting would need durable/shared quota counters and a deployed protected server route; this prototype keeps counters in memory.
+
+The model receives the full set of public portfolio facts from `dist/portfolio-knowledge.js`, not a full résumé with private details, and cannot execute commands. The terminal is an assistant interface, not an operating-system shell.
+
+## Tests
+
+```bash
+npm test
+```
+
+Original Phase 5 opening images remain unchanged. The auxiliary typing images are pre-rendered from the original Blender scene, and the keypress animation uses registered key-top polygons rather than a new real-time 3D scene.
+
+To regenerate the typing camera:
+```bash
+blender -b -t 8 --python tools/laptop_typing.py
+```
+Run `python tools/encode_typing.py` (requires Pillow) to encode the generated camera frames and export matching screen/key geometry. The existing opening frames do not require re-rendering.
+
+## Phase 6.1 changes
+
+Authentic blog search comes first; project badge clutter is removed. The glass dial tracks scroll, supports click-to-open, angular dragging, mouse wheel and keyboard arrows. A brief procedural detent sounds only after explicit interaction. Laptop player, 45 opening frames, 12 typing frames, geometry, and existing styles were preserved. The Apple brand marks are separate DOM overlays; the physical Blender model was not rebuilt. Local answers recognize common misspellings and some Hindi/Hinglish terms, while the real model receives the full public knowledge context.
+
+For a hosted Worker build, set the host-specific project manifest separately and run `node tools/build-worker.mjs`. The public repository deliberately excludes runtime secrets and the private preview project identity.

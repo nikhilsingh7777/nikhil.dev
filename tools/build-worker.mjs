@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const cfg=fs.existsSync('.openai/hosting.json')?JSON.parse(fs.readFileSync('.openai/hosting.json','utf8')):{};
+fs.rmSync('dist/client',{force:true,recursive:true});fs.rmSync('dist/server',{force:true,recursive:true});
+const names=fs.readdirSync('dist').filter(name=>!name.startsWith('.')&&name!=='client'&&name!=='server');
+fs.mkdirSync('dist/client',{recursive:true});fs.mkdirSync('dist/server',{recursive:true});
+for(const name of names)fs.cpSync(path.join('dist',name),path.join('dist/client',name),{recursive:true});
+fs.writeFileSync('dist/server/index.js',fs.readFileSync('dist/portfolio-knowledge.js','utf8')+'\n'+fs.readFileSync('worker/index.js','utf8'));
+fs.writeFileSync('dist/server/wrangler.json',JSON.stringify({name:'nikhil-phase6-preview',main:'index.js',compatibility_date:'2026-12-01',assets:{directory:'../client',binding:'ASSETS',run_worker_first:['/api/*']}},null,2));
+fs.mkdirSync('dist/.openai',{recursive:true});fs.writeFileSync('dist/.openai/hosting.json',JSON.stringify(cfg,null,2));
+console.log('Worker with static client assets built.');
