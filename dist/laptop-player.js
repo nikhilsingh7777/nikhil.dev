@@ -9,14 +9,36 @@
     const g=(dx3*dy2-dx2*dy3)/det,j=(dx1*dy3-dx3*dy1)/det;
     return [(x1-x0+g*x1)/sw,(y1-y0+g*y1)/sw,0,g/sw,(x3-x0+j*x3)/sh,(y3-y0+j*y3)/sh,0,j/sh,0,0,1,0,x0,y0,0,1];
   }
-  async function decodeFrameSequence(count,url,{width=sourceWidth,concurrency=4,onProgress=()=>{}}={}){
+  // Keep decoded frame memory proportional to the screen and device capability.
+  // RGBA estimates include the 45 opener frames; source artwork is never altered.
+  function chooseDecodeProfile({cssWidth,dpr=1,viewportWidth=cssWidth,memory,cores,saveData=false,count=45}){
+    const compact=viewportWidth<721||memory<=4||cores<=4||saveData;
+    const budget=compact?52:memory>=8?138:104; // MiB; excludes small auxiliary typing pass
+    const budgetWidth=Math.floor(Math.sqrt(budget*1024*1024/(count*4*sourceHeight/sourceWidth))/64)*64;
+    const requested=Math.ceil(cssWidth*Math.min(dpr,compact?1.5:2)/64)*64;
+    const width=Math.min(sourceWidth,budgetWidth,Math.max(compact?512:832,requested));
+    return {width,concurrency:saveData?2:compact?2:4,budget};
+  }
+  // Decode coarse anchors first, then fill every intervening frame. On a slow
+  // or failed connection this yields a usable, spatially distributed fallback.
+  function framePriority(count){
+    if(count<=2)return Array.from({length:count},(_,i)=>i);
+    const order=[0,count-1];
+    for(let stride=8;stride>=1;stride/=2)for(let i=stride;i<count-1;i+=stride)if(!order.includes(i))order.push(i);
+    return order;
+  }
+  async function decodeFrameSequence(count,url,{width=sourceWidth,concurrency=4,onProgress=()=>{},order,deadlineMs=Infinity}={}){
     const height=Math.round(width*sourceHeight/sourceWidth),frames=new Array(count);
     let next=0,settled=0,ready=0;
+    const queue=order||Array.from({length:count},(_,i)=>i);
+    const deadline=Date.now()+deadlineMs;
     async function decode(i){
       const abort=new AbortController();
-      const timeout=setTimeout(()=>abort.abort(),12000);
+      const remaining=deadline-Date.now();
+      if(remaining<=0)throw Error('Frame loading deadline reached');
+      const timeout=setTimeout(()=>abort.abort(),Math.min(12000,remaining));
       try{
-        const response=await fetch(url(i),{signal:abort.signal,cache:'force-cache'});
+        const response=await fetch(url(i),{signal:abort.signal,cache:'force-cache',priority:i===0?'high':'auto'});
         if(!response.ok)throw Error('Frame HTTP '+response.status);
         const blob=await response.blob();
         if(typeof createImageBitmap==='function'){
@@ -33,8 +55,8 @@
       }finally{clearTimeout(timeout)}
     }
     async function worker(){
-      while(next<count){
-        const i=next++;
+      while(next<queue.length&&Date.now()<deadline){
+        const i=queue[next++];
         for(let attempt=0;attempt<2;attempt++){
           try{frames[i]=await decode(i);ready++;break}catch{}
         }
@@ -44,5 +66,5 @@
     await Promise.all(Array.from({length:Math.min(count,concurrency)},worker));
     return {frames,width,height,ready};
   }
-  window.LaptopPlayer={quadTransform,decodeFrameSequence};
+  window.LaptopPlayer={quadTransform,decodeFrameSequence,chooseDecodeProfile,framePriority};
 })();

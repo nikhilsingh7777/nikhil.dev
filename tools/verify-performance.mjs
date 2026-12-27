@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const scope={window:{},AbortController,Date,setTimeout,clearTimeout,fetch:null,createImageBitmap:null};
+vm.createContext(scope);
+vm.runInContext(fs.readFileSync('dist/laptop-player.js','utf8'),scope);
+const {chooseDecodeProfile,framePriority,decodeFrameSequence}=scope.window.LaptopPlayer;
+const mobile=chooseDecodeProfile({cssWidth:520,viewportWidth:390,dpr:3,memory:3,cores:4});
+const standard=chooseDecodeProfile({cssWidth:1000,viewportWidth:1440,dpr:2});
+const high=chooseDecodeProfile({cssWidth:1250,viewportWidth:1800,dpr:2,memory:8,cores:12});
+const dataSaver=chooseDecodeProfile({cssWidth:1000,viewportWidth:1440,dpr:2,memory:8,saveData:true});
+for(const profile of [mobile,standard,high,dataSaver]){
+ assert.ok(profile.width>=512&&profile.width<=1280);
+ assert.ok(profile.width*Math.round(profile.width*810/1280)*4*45<=profile.budget*1024*1024+100_000);
+ assert.ok(profile.concurrency<=4);
+}
+assert.ok(mobile.width<standard.width&&standard.width<high.width);
+assert.equal(mobile.concurrency,2);assert.equal(dataSaver.concurrency,2);
+const order=Array.from(framePriority(45));
+assert.equal(order.length,45);assert.equal(new Set(order).size,45);
+assert.deepEqual(order.slice(0,2),[0,44]);assert.ok(order.slice(0,7).includes(24));
+let requestOrder=[],attempts=new Map(),active=0,maxActive=0;
+scope.fetch=async url=>{
+ const n=(attempts.get(url)||0)+1;attempts.set(url,n);requestOrder.push(url);
+ if(url==='frame-19')throw Error('offline');
+ active++;maxActive=Math.max(maxActive,active);
+ return {ok:true,blob:async()=>({url})};
+};
+scope.createImageBitmap=async blob=>{await new Promise(r=>setTimeout(r,1));active--;return blob};
+const result=await decodeFrameSequence(45,i=>'frame-'+i,{order,width:mobile.width,concurrency:2});
+assert.deepEqual(requestOrder.slice(0,2),['frame-0','frame-44']);
+assert.equal(result.ready,44);assert.equal(attempts.get('frame-19'),2);
+assert.equal(result.frames[44].url,'frame-44');assert.equal(result.frames[0].url,'frame-0');
+assert.equal(maxActive,2);
+const timedOut=await decodeFrameSequence(45,i=>'frame-'+i,{deadlineMs:0});
+assert.equal(timedOut.ready,0);
+const html=fs.readFileSync('dist/index.html','utf8');
+assert.match(html,/rel="preload" as="image" href="assets\/laptop\/laptop-000.webp"/);
+assert.match(html,/role="progressbar" aria-label="Laptop rendering progress"/);
+const below=html.slice(html.indexOf('<section class="about section"'));
+for(const tag of below.match(/<img\b[^>]*>/g))assert.match(tag,/loading="lazy"/);
+const js=fs.readFileSync('dist/main.js','utf8');
+assert.match(js,/sequenceReady&&!offscreen\)drawFrame/);
+assert.match(js,/motionValues=new WeakMap/);
+assert.match(js,/rootMargin:'0px 0px 12% 0px'/);
+assert.match(js,/deadlineMs:18000/);
+console.log('PASS: device memory budgets (mobile '+mobile.width+'px, desktop '+standard.width+'px, high-memory '+high.width+'px), anchor-first decoding, bounded retries and deadline, lazy artwork, real progress and batched section motion.');

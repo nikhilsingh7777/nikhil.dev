@@ -1,0 +1,33 @@
+/* Lightweight progress UI. The preloaded poster is always visible and nothing
+   blocks scrolling or navigation while the original Blender frames decode. */
+.sequence-loader {
+  width: min(248px, 74vw);
+  padding: 12px 15px;
+  border: 1px solid rgba(255,255,255,.52);
+  background: rgba(236,246,252,.29);
+  box-shadow: 0 8px 28px rgba(30,57,87,.09), inset 0 1px 0 rgba(255,255,255,.48);
+  border-radius: 16px;
+}
+.sequence-label { display: flex; align-items: center; gap: 7px; }
+.sequence-spinner {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid currentColor; border-right-color: transparent;
+  animation: workspace-spin .9s linear infinite;
+  opacity: .7;
+}
+@keyframes workspace-spin { to { transform: rotate(360deg); } }
+.sequence-readout { margin-bottom: 8px; }
+.sequence-track i { transition: transform 150ms ease-out; }
+.night .sequence-loader { background: rgba(28,47,69,.36); border-color: rgba(255,255,255,.16); }
+/* Earlier, shorter one-shot entrances avoid hiding content at fast scroll speeds.
+   Keep native scrolling and the original chapter/contact transforms. */
+.js .reveal:not(.visible) { transform: translate3d(0,20px,0); }
+.js .reveal { transition-duration: .52s; }
+.motion-paused .reveal, .motion-paused .reveal:not(.visible) { opacity: 1; transform: none; transition: none; }
+.hero-offscreen .hero-device-wrap, .hero-offscreen .device-render .desktop-plane,
+.hero-offscreen .phase2-hero h1 em { will-change: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .sequence-spinner { animation: none; }
+  .js .reveal:not(.visible) { transform: none; opacity: 1; }
+  .js .reveal { transition: none; }
+}

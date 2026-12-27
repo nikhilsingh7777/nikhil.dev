@@ -6,6 +6,7 @@
   <meta name="description" content="Nikhil Singh — full-stack engineer and AI builder at IIT Roorkee. Explore my software, intelligent systems and work.">
   <title>Nikhil Singh — Beyond the Screen</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/laptop/laptop-000.webp" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="phase2.css">
   <link rel="stylesheet" href="phase3.css">
@@ -23,6 +24,7 @@
   <link rel="stylesheet" href="keyboard-detail.css">
   <script src="keyboard-detail-data.js" defer></script>
   <script src="keyboard-detail.js" defer></script>
+  <link rel="stylesheet" href="performance.css">
 </head>
 <body>
 <a class="skip-link" href="#about">Skip to content</a>
@@ -110,7 +112,7 @@
         </div>
       </div>
     </div>
-    <div class="hero-footer"><div id="sequence-loader" class="sequence-loader" role="status" hidden><div class="sequence-readout"><span>Preparing the workspace</span><span id="sequence-percent">0%</span></div><div class="sequence-track"><i id="sequence-fill"></i></div></div><button class="scroll-cue" id="open-laptop"><span class="scroll-cue-line"></span><span class="scroll-label">Scroll to open</span></button></div>
+    <div class="hero-footer"><div id="sequence-loader" class="sequence-loader" role="status" hidden><div class="sequence-readout"><span class="sequence-label"><i class="sequence-spinner" aria-hidden="true"></i> Preparing 3D workspace</span><span id="sequence-percent">0%</span></div><div class="sequence-track" id="sequence-track" role="progressbar" aria-label="Laptop rendering progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sequence-fill"></i></div></div><button class="scroll-cue" id="open-laptop"><span class="scroll-cue-line"></span><span class="scroll-label">Scroll to open</span></button></div>
   </div>
 </section>
 
@@ -180,17 +182,17 @@
       <article class="project-card dossier reveal" data-project="search">
         <div class="project-visual search-visual"><div class="project-image panel-2"></div></div>
         <div class="project-info"><div class="project-category">AI &amp; SEARCH · 2025</div><h3>Authentic blog search</h3><p>Discover meaningful sources with a quality-first search pipeline.</p><div class="project-actions"><button class="case-btn" data-detail="search">Explore project</button><a href="https://github.com/gk10092004/search-engine" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
-        <a class="qr-tag" href="https://github.com/gk10092004/search-engine" target="_blank" rel="noopener noreferrer" aria-label="Open blog search GitHub repo"><img src="assets/qr-search.png" alt="QR code to search engine GitHub repository"><span>SCAN FOR CODE</span><div class="project-mark" aria-hidden="true"></div></a>
+        <a class="qr-tag" href="https://github.com/gk10092004/search-engine" target="_blank" rel="noopener noreferrer" aria-label="Open blog search GitHub repo"><img src="assets/qr-search.png" alt="QR code to search engine GitHub repository" loading="lazy" decoding="async"><span>SCAN FOR CODE</span><div class="project-mark" aria-hidden="true"></div></a>
       </article>
       <article class="project-card dossier reveal" data-project="festival">
         <div class="project-visual festival-visual"><div class="project-image panel-1"></div></div>
         <div class="project-info"><div class="project-category">EVENT INFRASTRUCTURE · 2024–26</div><h3>Ticketing &amp; room allocation</h3><p>A seamless festival experience, from entry to accommodation.</p><div class="project-actions"><button class="case-btn" data-detail="festival">Explore project</button><a href="https://cognizance.org.in" target="_blank" rel="noopener noreferrer">Visit site</a></div></div>
-        <a class="qr-tag" href="https://cognizance.org.in" target="_blank" rel="noopener noreferrer" aria-label="Open Cognizance website"><img src="assets/qr-festival.png" alt="QR code to Cognizance website"><span>SCAN TO EXPLORE</span><div class="project-mark" aria-hidden="true"></div></a>
+        <a class="qr-tag" href="https://cognizance.org.in" target="_blank" rel="noopener noreferrer" aria-label="Open Cognizance website"><img src="assets/qr-festival.png" alt="QR code to Cognizance website" loading="lazy" decoding="async"><span>SCAN TO EXPLORE</span><div class="project-mark" aria-hidden="true"></div></a>
       </article>
       <article class="project-card dossier reveal" data-project="extension">
         <div class="project-visual extension-visual"><div class="project-image panel-3"></div></div>
         <div class="project-info"><div class="project-category">BROWSER TOOLS · 2025</div><h3>Input-Box Everywhere</h3><p>A smarter way to work with text, right inside your browser.</p><div class="project-actions"><button class="case-btn" data-detail="extension">Explore project</button><a href="https://github.com/nikhilsingh7777/GoogleDeveloper_Student_club-FirefoxExtension" target="_blank" rel="noopener noreferrer">GitHub</a></div></div>
-        <a class="qr-tag" href="https://github.com/nikhilsingh7777/GoogleDeveloper_Student_club-FirefoxExtension" target="_blank" rel="noopener noreferrer" aria-label="Open Firefox extension GitHub repo"><img src="assets/qr-extension.png" alt="QR code to Firefox extension GitHub repository"><span>SCAN FOR CODE</span><div class="project-mark" aria-hidden="true"></div></a>
+        <a class="qr-tag" href="https://github.com/nikhilsingh7777/GoogleDeveloper_Student_club-FirefoxExtension" target="_blank" rel="noopener noreferrer" aria-label="Open Firefox extension GitHub repo"><img src="assets/qr-extension.png" alt="QR code to Firefox extension GitHub repository" loading="lazy" decoding="async"><span>SCAN FOR CODE</span><div class="project-mark" aria-hidden="true"></div></a>
       </article>
     </div>
   </div>
@@ -202,28 +204,28 @@
     <div class="leadership-grid">
       <div class="leadership-entry">
         <article class="leadership-card glass tilt cognizance-card">
-          <header class="leadership-top"><div class="org-logo cognizance"><img src="assets/organizations/cognizance.webp" alt="Cognizance logo" loading="lazy"></div><div><h3>Cognizance</h3><p>IIT Roorkee</p></div></header>
+          <header class="leadership-top"><div class="org-logo cognizance"><img src="assets/organizations/cognizance.webp" alt="Cognizance logo" loading="lazy" decoding="async"></div><div><h3>Cognizance</h3><p>IIT Roorkee</p></div></header>
           <div class="leadership-body"><h4>Head of Web Development</h4><p>Led a six-person team responsible for festival ticketing and accommodation systems, overseeing development and delivery.</p></div>
           <footer><time>Dec 2025 – Present</time><span>Technical leadership</span></footer>
         </article>
       </div>
       <div class="leadership-entry">
         <article class="leadership-card glass tilt eco-card">
-          <header class="leadership-top"><div class="org-logo eco"><span><img src="assets/organizations/eco.webp" alt="Eco Group logo" loading="lazy"></span></div><div><h3>Eco Group</h3><p>IIT Roorkee</p></div></header>
+          <header class="leadership-top"><div class="org-logo eco"><span><img src="assets/organizations/eco.webp" alt="Eco Group logo" loading="lazy" decoding="async"></span></div><div><h3>Eco Group</h3><p>IIT Roorkee</p></div></header>
           <div class="leadership-body"><h4>Head of Web Development</h4><p>Built a React website supporting sustainability campaigns and campus initiatives, leading the web development work.</p></div>
           <footer><time>Jun 2024 – Jun 2025</time><span>Campus initiatives</span></footer>
         </article>
       </div>
       <div class="leadership-entry">
         <article class="leadership-card glass tilt gdsc-card">
-          <header class="leadership-top"><div class="org-logo gdsc"><span><img src="assets/organizations/gdsc.webp" alt="Google Developer Student Club logo" loading="lazy"></span></div><div><h3>Google Developer Student Club</h3></div></header>
+          <header class="leadership-top"><div class="org-logo gdsc"><span><img src="assets/organizations/gdsc.webp" alt="Google Developer Student Club logo" loading="lazy" decoding="async"></span></div><div><h3>Google Developer Student Club</h3></div></header>
           <div class="leadership-body"><h4>Community projects</h4><p>Published two developer-community projects focused on AI-powered search and practical browser tools.</p></div>
           <footer><time>Summer 2025</time><span>Developer community</span></footer>
         </article>
       </div>
       <div class="leadership-entry">
         <article class="leadership-card glass tilt education-card">
-          <header class="leadership-top"><div class="org-logo iitr"><img src="assets/organizations/iitr.png" alt="IIT Roorkee official emblem" loading="lazy"></div><div><h3>Indian Institute of Technology Roorkee</h3></div></header>
+          <header class="leadership-top"><div class="org-logo iitr"><img src="assets/organizations/iitr.png" alt="IIT Roorkee official emblem" loading="lazy" decoding="async"></div><div><h3>Indian Institute of Technology Roorkee</h3></div></header>
           <div class="leadership-body"><h4>Integrated M.Tech (Dual Degree)</h4><p>Geological Technology</p></div>
           <footer><time>2022 – 2027 (expected)</time><span>Education</span></footer>
         </article>
@@ -243,8 +245,8 @@
           <div id="copy-notice" role="status"></div>
         </div>
         <nav class="contact-social-nav" aria-label="Social profiles">
-          <a href="https://github.com/nikhilsingh7777" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><span class="social-brand"><img src="assets/tech/github.png" alt=""></span><span>GitHub</span></a>
-          <a href="https://linkedin.com/in/nikhilsinghiitr" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><span class="social-brand"><img src="assets/tech/linkedin.png" alt=""></span><span>LinkedIn</span></a>
+          <a href="https://github.com/nikhilsingh7777" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><span class="social-brand"><img src="assets/tech/github.png" alt="" loading="lazy" decoding="async"></span><span>GitHub</span></a>
+          <a href="https://linkedin.com/in/nikhilsinghiitr" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><span class="social-brand"><img src="assets/tech/linkedin.png" alt="" loading="lazy" decoding="async"></span><span>LinkedIn</span></a>
         </nav>
       </div>
     </div>

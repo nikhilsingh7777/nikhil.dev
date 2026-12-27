@@ -54,3 +54,7 @@ To regenerate only this detail pass (Blender and Pillow required):
 blender -b -t 8 --python-exit-code 1 --python tools/render_keyboard_detail.py -- /tmp/keyboard-detail
 python tools/encode_keyboard_detail.py /tmp/keyboard-detail
 ```
+
+## Loading and scroll polish
+
+The existing Blender image sequences are unchanged. The opening poster is preloaded immediately; the loading indicator reports actual settled frame requests. The opener chooses a decoded bitmap resolution and bounded concurrency using viewport width, pixel ratio, memory, CPU and Data Saver hints. Anchor frames are loaded first for useful coverage if a request fails, and a finite loading deadline prevents a stuck loader. The keyboard detail still loads only after the original typing sequence. Below-fold images load lazily; the laptop canvas is not repainted when outside the hero. Section motion uses batched layout reads and only writes changed animation values, while normal native scrolling and reduced-motion support remain intact.
